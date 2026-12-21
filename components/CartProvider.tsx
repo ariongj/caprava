@@ -19,7 +19,7 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "caprava-cart";
+const STORAGE_KEY = "store-cart";
 
 function sanitize(lines: unknown): CartLine[] {
   if (!Array.isArray(lines)) return [];

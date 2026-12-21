@@ -64,7 +64,7 @@ export function CartDrawer() {
                 {t.cart.checkout}
               </Link>
               <Link href={href(locale, "/cart")} className="text-link center" onClick={() => setOpen(false)}>
-                {t.cart.title}
+                {t.cart.view}
               </Link>
             </div>
           </>

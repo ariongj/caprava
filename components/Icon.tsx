@@ -1,4 +1,4 @@
-// CAPRAVA line icons: 24px grid, 1.4 stroke, drawn in currentColor.
+// Line icons: 24px grid, 1.4 stroke, drawn in currentColor.
 const paths = {
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
   heart: <path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20Z" />,
@@ -38,7 +38,6 @@ const paths = {
   arrow: <path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5" />,
   gift: <><rect x="3.5" y="8.5" width="17" height="4" rx="1" /><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.6-3.6-6-3.6-5 0M12 8.5c1.6-3.6 6-3.6 5 0" /></>,
   sparkle: <path d="M12 3c.5 4.6 3.4 7.5 8 8-4.6.5-7.5 3.4-8 8-.5-4.6-3.4-7.5-8-8 4.6-.5 7.5-3.4 8-8Z" />,
-  goat: <><path d="M7.5 9C6 6.5 6.5 4 8.5 3c-.5 2 0 3.5 1.5 4.5M16.5 9C18 6.5 17.5 4 15.5 3c.5 2 0 3.5-1.5 4.5" /><path d="M8.5 9.5c0-1.4 1.6-2.5 3.5-2.5s3.5 1.1 3.5 2.5V14l-2 4.5h-3l-2-4.5V9.5Z" /><path d="M10.5 18.5 11 21h2l.5-2.5M10 11.5h.01M14 11.5h.01" /></>,
   user: <><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8" /></>,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
@@ -66,7 +65,7 @@ export function Icon({ name, className, label }: { name: IconName; className?: s
   );
 }
 
-// Icon for each ingredient family of the CAPRAVA palette (keyed by English name).
+// Icon for each ingredient family (keyed by English name).
 export const familyIcon: Record<string, IconName> = {
   Citrus: "citrus",
   Fruit: "fruit",

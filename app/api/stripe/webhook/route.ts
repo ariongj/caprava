@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const meta = session.metadata ?? {};
     await notify({
       kind: "order",
-      subject: `Porosi e re ${meta.orderId ?? session.client_reference_id} — ${(session.amount_total / 100).toFixed(2)} € (paguar me kartelë)`,
+      subject: `New order ${meta.orderId ?? session.client_reference_id}: €${(session.amount_total / 100).toFixed(2)}, paid by card`,
       replyTo: meta.email,
       data: { ...meta, payment: "card (paid)", stripeSession: session.id, amountTotal: session.amount_total / 100 },
     });

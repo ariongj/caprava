@@ -1,31 +1,11 @@
-import { asset } from "@/lib/asset";
-import type { Product } from "@/lib/products";
+import { site } from "@/lib/config";
 
-// Brand lettering drawn from the SVG files in public/brand, coloured with currentColor.
+// The brand name set in the display face. To use a drawn logo instead, return
+// an <img> or inline <svg> here; every page picks it up.
 export function Logo({ className }: { className?: string }) {
-  return (
-    <span
-      className={`wordmark-logo${className ? ` ${className}` : ""}`}
-      role="img"
-      aria-label="CAPRAVA"
-      style={{ "--logo": `url(${asset("/brand/caprava.svg")})` } as React.CSSProperties}
-    />
-  );
+  return <span className={`wordmark-logo${className ? ` ${className}` : ""}`}>{site.name}</span>;
 }
 
-export function ProductName({ product, name, className }: { product: Pick<Product, "wordmark">; name: string; className?: string }) {
-  if (!product.wordmark) return <>{name}</>;
-  return (
-    <span
-      className={`product-wordmark${className ? ` ${className}` : ""}`}
-      role="img"
-      aria-label={name}
-      style={
-        {
-          "--wordmark": `url(${asset(product.wordmark.src)})`,
-          "--ratio": product.wordmark.ratio,
-        } as React.CSSProperties
-      }
-    />
-  );
+export function ProductName({ name }: { name: string }) {
+  return <span className="product-wordmark">{name}</span>;
 }

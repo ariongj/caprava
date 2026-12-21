@@ -9,6 +9,7 @@ import { Icon } from "./Icon";
 import { useI18n } from "./I18nProvider";
 import { WishButton } from "./WishButton";
 import { useWishlist } from "./WishlistProvider";
+import { ProductName } from "./Wordmark";
 
 export function WishlistView() {
   const { locale, t } = useI18n();
@@ -38,7 +39,10 @@ export function WishlistView() {
             <p className="product-card-meta">
               {p.gender === "her" ? t.common.forHer : t.common.forHim} · {p.color[locale]}
             </p>
-            <h3>{p.named ? p.name[locale] : p.character[locale]}</h3>
+            <h3>
+              <ProductName name={p.name[locale]} />
+            </h3>
+            <p className="product-card-character">{p.character[locale]}</p>
             <p className="product-card-price">
               {p.available ? `${t.common.from} ${formatPrice(sizes[0].price, locale)}` : t.common.comingSoon}
             </p>

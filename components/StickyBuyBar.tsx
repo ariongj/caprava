@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { priceFor, site } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
+import { useSelectedMl } from "@/lib/useSelectedMl";
 import { useCart } from "./CartProvider";
 import { useI18n } from "./I18nProvider";
 
@@ -11,19 +12,14 @@ export function StickyBuyBar({ slug, name }: { slug: string; name: string }) {
   const { locale, t } = useI18n();
   const { add } = useCart();
   const [show, setShow] = useState(false);
-  const [ml, setMl] = useState(75);
+  const ml = useSelectedMl();
 
   useEffect(() => {
     const target = document.getElementById("add-to-cart");
     if (!target) return;
     const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe(target);
-    const mo = new MutationObserver(() => setMl(Number(target.dataset.ml) || 75));
-    mo.observe(target, { attributes: true, attributeFilter: ["data-ml"] });
-    return () => {
-      io.disconnect();
-      mo.disconnect();
-    };
+    return () => io.disconnect();
   }, []);
 
   return (

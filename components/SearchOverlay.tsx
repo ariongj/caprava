@@ -73,7 +73,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                       <Bottle product={p} sizes="80px" />
                     </span>
                     <span>
-                      <strong>{p.named ? p.name[locale] : p.character[locale]}</strong>
+                      <strong>{p.name[locale]}</strong>
                       <span className="muted small">
                         {p.gender === "her" ? t.common.forHer : t.common.forHim} · {p.color[locale]}
                         {!p.available && ` · ${t.common.comingSoon}`}

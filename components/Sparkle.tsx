@@ -6,7 +6,7 @@ export function SparkleIcon({ className }: { className?: string }) {
   );
 }
 
-// The star-and-hairline divider from the CAPRAVA identity.
+// A hairline with a star at one end, between sections.
 export function Divider({ side = "left" }: { side?: "left" | "right" }) {
   return (
     <div className={`divider divider-${side}`} aria-hidden="true">

@@ -296,30 +296,27 @@ body::after {
 
 .wordmark-logo {
   display: block;
-  height: 26px;
-  aspect-ratio: 2984 / 688;
-  background: currentColor;
-  -webkit-mask: var(--logo) center / contain no-repeat;
-  mask: var(--logo) center / contain no-repeat;
+  font-family: var(--font-logo);
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  margin-right: -0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .footer-logo .wordmark-logo {
-  height: 36px;
+  font-size: 2.6rem;
 }
 
 .product-wordmark {
-  display: inline-block;
-  height: 0.8em;
-  max-width: 100%;
-  aspect-ratio: var(--ratio);
-  vertical-align: -0.04em;
-  background: currentColor;
-  -webkit-mask: var(--wordmark) left center / contain no-repeat;
-  mask: var(--wordmark) left center / contain no-repeat;
+  font-family: var(--font-logo);
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 
-/* Cut-out bottles float on the page: a soft shadow under the glass and,
-   where the frame allows, a faint reflection on the "floor". */
+/* Bottles stand on the page: a soft shadow under the glass and, where the
+   frame allows, a faint reflection on the "floor". */
 .bottle-photo {
   display: block;
   width: 100%;
@@ -336,9 +333,16 @@ body::after {
   height: 100%;
 }
 
-.bottle.is-small {
-  transform: scale(0.78);
-  transform-origin: center bottom;
+.bottle-label-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bottle-label {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* A streak of light across the glass, clipped to the bottle's silhouette. */
@@ -565,7 +569,7 @@ a:hover .bottle::after {
   }
 
   .wordmark-logo {
-    height: 22px;
+    font-size: 1.6rem;
   }
 
   .lang-switch {
@@ -583,7 +587,7 @@ a:hover .bottle::after {
   }
 
   .wordmark-logo {
-    height: 19px;
+    font-size: 1.4rem;
   }
 
   .lang-switch a {
@@ -729,7 +733,7 @@ a:hover .bottle::after {
 .hero-tile {
   position: absolute;
   display: block;
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -925,7 +929,7 @@ a:hover .bottle::after {
 }
 
 .launch-media {
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   padding: 6% 8% 14%;
 }
 
@@ -1000,14 +1004,6 @@ a:hover .bottle::after {
   border-left: 1px solid var(--line);
 }
 
-.pillar-num {
-  display: block;
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  color: var(--gold);
-  margin-bottom: 24px;
-}
-
 .pillar h3 {
   font-size: 1.5rem;
   text-transform: uppercase;
@@ -1074,7 +1070,7 @@ a:hover .bottle::after {
 .collection-media {
   display: block;
   width: 100%;
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   padding: 4% 6% 10%;
   margin-bottom: 12px;
 }
@@ -1144,20 +1140,6 @@ a:hover .bottle::after {
   margin-bottom: 24px;
 }
 
-.notes-family {
-  margin-bottom: 20px;
-}
-
-.notes-family-name {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 6px;
-}
-
 .notes-family ul,
 .pyramid ul {
   list-style: none;
@@ -1165,20 +1147,10 @@ a:hover .bottle::after {
   margin: 0;
 }
 
-.notes-family li {
-  font-size: 0.95rem;
-  padding: 2px 0;
-}
-
 .notes-family em,
 .pyramid em {
   font-style: normal;
   color: var(--muted);
-}
-
-.notes-family em::before,
-.pyramid em::before {
-  content: "— ";
 }
 
 @media (max-width: 800px) {
@@ -1228,7 +1200,7 @@ a:hover .bottle::after {
 }
 
 .format-bottle {
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   height: auto;
 }
 
@@ -1273,67 +1245,7 @@ a:hover .bottle::after {
   }
 }
 
-/* ---------- GOAT ---------- */
-
-.goat {
-  position: relative;
-  margin-top: clamp(64px, 10vw, 120px);
-  padding: clamp(72px, 12vw, 140px) 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  text-align: center;
-  overflow: hidden;
-}
-
-.goat-inner {
-  position: relative;
-  max-width: 820px;
-}
-
-.goat-star {
-  width: 36px;
-  height: 36px;
-  margin: 0 auto 28px;
-  color: var(--gold);
-}
-
-.goat h2 {
-  font-size: clamp(2.2rem, 6vw, 4.4rem);
-  text-transform: uppercase;
-}
-
-.goat p {
-  font-size: 1.1rem;
-  color: var(--muted);
-}
-
-.goat .legacy-line {
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2.5vw, 1.7rem);
-  color: var(--text);
-  margin-bottom: 4px;
-}
-
-.goat .legacy-line:last-of-type {
-  font-weight: 700;
-  margin-bottom: 40px;
-}
-
 /* ---------- Newsletter ---------- */
-
-.newsletter {
-  padding-bottom: clamp(64px, 10vw, 120px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.newsletter .section-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 
 .email-capture {
   display: flex;
@@ -1398,10 +1310,6 @@ a:hover .bottle::after {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 24px;
-}
-
-.product-grid-small {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
 
 .product-card {
@@ -1509,12 +1417,21 @@ a:hover .bottle::after {
   filter: blur(10px);
 }
 
-.pdp-media .pdp-bottle {
-  position: relative;
-  height: 74%;
-  width: auto;
-  margin-bottom: 8%;
-  -webkit-box-reflect: below 2px linear-gradient(transparent 74%, rgba(255, 255, 255, 0.16));
+.pdp-size {
+  position: absolute;
+  inset: 4% 0 14%;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.pdp-size.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.pdp-size .bottle-photo {
+  -webkit-box-reflect: below 2px linear-gradient(transparent 80%, rgba(255, 255, 255, 0.14));
 }
 
 .pdp-name {
@@ -1631,22 +1548,6 @@ a:hover .bottle::after {
   margin: 4px 0 0;
   font-family: var(--font-display);
   font-weight: 600;
-}
-
-.pdp-assurances {
-  list-style: none;
-  padding: 0;
-  margin: 24px 0 0;
-  display: grid;
-  gap: 8px;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.pdp-assurances li::before {
-  content: "✦";
-  color: var(--gold);
-  margin-right: 10px;
 }
 
 @media (max-width: 860px) {
@@ -1794,7 +1695,7 @@ a:hover .bottle::after {
 
 .cart-line-media {
   display: block;
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   padding: 4px;
   background: radial-gradient(60% 50% at 50% 60%, rgba(216, 191, 138, 0.14), transparent 75%), var(--surface-2);
   border-radius: var(--radius);
@@ -2129,53 +2030,10 @@ a:hover .bottle::after {
   margin-top: 32px;
 }
 
-.pillar-list {
-  list-style: none;
-  padding: 0;
-}
-
-.pillar-list li::before {
-  content: "✦";
-  color: var(--gold);
-  margin-right: 10px;
-}
-
 @media (max-width: 800px) {
   .story-split {
     grid-template-columns: 1fr;
   }
-}
-
-.roadmap {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-}
-
-.roadmap li {
-  display: grid;
-  gap: 8px;
-  padding: 24px;
-  background: var(--bg);
-}
-
-.roadmap-year {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.8rem;
-  color: var(--gold);
-}
-
-.roadmap-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  text-transform: uppercase;
-  margin-bottom: 4px;
 }
 
 .draft-note {
@@ -2258,23 +2116,6 @@ a:hover .bottle::after {
   max-width: 320px;
 }
 
-.footer-from {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-}
-
-.inline-star {
-  width: 14px;
-  height: 14px;
-  color: var(--gold);
-}
-
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -2350,7 +2191,7 @@ a:hover .bottle::after {
 
 .scent-cameo {
   position: absolute;
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   opacity: 0;
   filter: drop-shadow(0 28px 30px rgba(0, 0, 0, 0.7));
   will-change: transform, opacity;
@@ -2365,13 +2206,20 @@ a:hover .bottle::after {
   object-fit: contain;
 }
 
-/* The same cut-out twice: the cap (atomiser) on top so it can be pressed. */
+/* The same picture twice: the cap on top so it can be pressed. */
 .scent-cameo-cap {
-  clip-path: inset(0 0 72% 0);
+  clip-path: inset(0 0 76.4% 0);
 }
 
 .scent-cameo-body {
-  clip-path: inset(27.5% 0 0 0);
+  position: absolute;
+  inset: 0;
+  clip-path: inset(23.4% 0 0 0);
+}
+
+.scent-cameo .bottle-label {
+  position: absolute;
+  inset: 0;
 }
 
 .scent-cameo-glow {
@@ -2600,7 +2448,7 @@ a:hover .bottle::after {
 
 .search-thumb {
   display: block;
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   width: 52px;
 }
 
@@ -2851,11 +2699,6 @@ a:hover .bottle::after {
   border: 1px solid var(--gold);
 }
 
-.milestones li.is-now .milestone-dot {
-  background: var(--gold);
-  box-shadow: 0 0 0 6px rgba(216, 191, 138, 0.18);
-}
-
 .milestone-year {
   font-family: var(--font-display);
   font-weight: 700;
@@ -2924,7 +2767,7 @@ a:hover .bottle::after {
   bottom: 0;
   left: calc(4% + var(--i) * 11%);
   width: 18%;
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   transform: translateY(calc(sin(var(--i) * 1rad) * 12px)) rotate(calc((var(--i) - 3.5) * 3deg));
   transform-origin: bottom center;
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -2981,10 +2824,10 @@ a:hover .bottle::after {
 
 .note-card {
   display: grid;
-  grid-template-columns: 48px 1fr;
-  gap: 14px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
   align-items: start;
-  padding: 16px;
+  padding: 14px;
   margin-bottom: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -3002,16 +2845,16 @@ a:hover .bottle::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   background: rgba(216, 191, 138, 0.1);
   color: var(--gold);
 }
 
 .note-card-icon .icon {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
 
 .note-card-family {
@@ -3035,9 +2878,11 @@ a:hover .bottle::after {
 
 .note-chips li {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 0 6px;
+  white-space: nowrap;
+  padding: 6px 11px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   font-size: 0.88rem;
@@ -3306,7 +3151,7 @@ a:hover .bottle::after {
 }
 
 .finder-result-media {
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
   max-width: 340px;
   width: 100%;
   margin: 0 auto 60px;
@@ -3330,7 +3175,7 @@ a:hover .bottle::after {
 
 .finder-extra-media {
   display: block;
-  aspect-ratio: 441 / 675;
+  aspect-ratio: 880 / 1348;
 }
 
 @media (max-width: 760px) {
@@ -3363,18 +3208,6 @@ a:hover .bottle::after {
 
 .format-sprays .icon {
   color: var(--gold);
-}
-
-/* Roadmap year icon */
-.roadmap-year {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.roadmap-year .icon {
-  width: 20px;
-  height: 20px;
 }
 
 /* Footer */
@@ -3444,18 +3277,6 @@ a:hover .bottle::after {
   border-radius: 999px;
 }
 
-.footer-goat {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.footer-goat .icon {
-  width: 20px;
-  height: 20px;
-  color: var(--gold);
-}
-
 .footer-bottom {
   align-items: center;
 }
@@ -3499,4 +3320,230 @@ a:hover .bottle::after {
 
 .mobile-menu {
   padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- The collection picture ---------- */
+
+.collection-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.statement {
+  position: relative;
+  margin-top: clamp(64px, 10vw, 120px);
+  background: #000;
+  overflow: hidden;
+}
+
+.statement .collection-image {
+  min-height: 360px;
+  object-fit: cover;
+  /* Fades out before its lower edge, so the floor has no visible end. */
+  -webkit-mask-image: linear-gradient(#000 58%, transparent 98%);
+  mask-image: linear-gradient(#000 58%, transparent 98%);
+}
+
+.statement::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--bg) 0%, transparent 34%);
+}
+
+.statement-body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px 48px;
+  align-items: end;
+  margin-top: calc(-1 * clamp(20px, 5vw, 84px));
+}
+
+.statement-body h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.4vw, 3.4rem);
+  text-transform: uppercase;
+}
+
+.statement-body p {
+  margin: 0;
+  color: #ddd6c8;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 760px) {
+  .statement .collection-image {
+    min-height: 300px;
+  }
+
+  .statement-body {
+    grid-template-columns: 1fr;
+    margin-top: 0;
+  }
+}
+
+/* ---------- About ---------- */
+
+.story-image {
+  background: #000;
+}
+
+.story-image .collection-image {
+  max-width: 2200px;
+  min-height: 260px;
+  margin: 0 auto;
+  object-fit: cover;
+}
+
+.story-bottle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+
+.story-bottle .divider {
+  grid-column: 1 / -1;
+}
+
+.story-bottle h2 {
+  margin-top: 0;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+}
+
+.story-bottles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-bottom: 60px;
+}
+
+.story-bottles > span {
+  display: block;
+  aspect-ratio: 880 / 1348;
+}
+
+.story-ctas {
+  margin-top: 40px;
+}
+
+@media (max-width: 800px) {
+  .story-bottle {
+    grid-template-columns: 1fr;
+  }
+}
+
+.contact-social {
+  display: flex;
+  gap: 20px;
+}
+
+.story-bottle h2 {
+  color: var(--text);
+}
+
+/* The last section keeps its distance from the footer. */
+main > .section:last-child,
+main > .container:last-child > .section:last-child {
+  padding-bottom: clamp(64px, 10vw, 120px);
+}
+
+.milestones li {
+  align-content: start;
+}
+
+.partner-types {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.format {
+  align-items: center;
+}
+
+.finder-cta-bottle {
+  width: 24%;
+  left: calc(1% + var(--i) * 10.5%);
+}
+
+.product-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Base notes have the most families, so they get twice the width. */
+@media (min-width: 1000px) {
+  .notes-grid {
+    grid-template-columns: 1fr 1fr 2fr;
+  }
+
+  .notes-col:last-child {
+    columns: 2;
+    column-gap: 12px;
+  }
+
+  .notes-col:last-child .notes-head {
+    column-span: all;
+  }
+
+  .notes-col .note-card {
+    break-inside: avoid;
+  }
+}
+
+@media (max-width: 900px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .partner-types {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .product-grid {
+    gap: 12px;
+  }
+
+  .product-card-media {
+    padding: 14% 10% 10%;
+  }
+
+  .product-card-body {
+    padding: 14px;
+  }
+
+  .product-card-meta {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .product-card-character {
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  .product-card .badge {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    font-size: 0.6rem;
+  }
+}
+
+.mobile-menu-foot a {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  .announce {
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+  }
 }

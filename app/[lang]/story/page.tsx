@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Bottle } from "@/components/Bottle";
 import { Icon, type IconName } from "@/components/Icon";
-import { NotesPalette } from "@/components/Notes";
-import { Milestones } from "@/components/Sections";
-import { Divider, SectionTitle, SparkleIcon } from "@/components/Sparkle";
+import { CollectionImage, Steps } from "@/components/Sections";
+import { Divider, SectionTitle } from "@/components/Sparkle";
 import { href } from "@/lib/format";
 import { getDictionary, isLocale } from "@/lib/i18n";
+import { getProduct } from "@/lib/products";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
-  return { title: t.story.title, description: t.story.lead, alternates: { canonical: `/${lang}/story` } };
+  return { title: t.nav.story, description: t.story.lead, alternates: { canonical: `/${lang}/story` } };
 }
 
 export default async function Story({ params }: { params: Promise<{ lang: string }> }) {
@@ -20,6 +21,7 @@ export default async function Story({ params }: { params: Promise<{ lang: string
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   const s = t.story;
+  const shown = getProduct("ambre")!;
 
   return (
     <>
@@ -29,6 +31,9 @@ export default async function Story({ params }: { params: Promise<{ lang: string
           <SectionTitle as="h1" title={s.title} text={s.lead} />
         </div>
       </section>
+      <div className="story-image">
+        <CollectionImage alt={s.imageAlt} eager />
+      </div>
 
       <div className="container">
         <section className="section story-split">
@@ -38,21 +43,22 @@ export default async function Story({ params }: { params: Promise<{ lang: string
             {s.idea.map((p) => (
               <p key={p}>{p}</p>
             ))}
-            <ul className="pillar-list">
-              {t.home.pillars.map((p) => (
-                <li key={p.title}>
-                  <strong>{p.title}</strong> — {p.text}
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
-        <section className="section story-split">
+        <section className="section story-bottle">
           <Divider side="right" />
-          <h2>{s.nameTitle}</h2>
+          <div className="story-bottles" style={{ "--glow": shown.hex.glow } as React.CSSProperties}>
+            <span className="bottle-glow reflect">
+              <Bottle product={shown} sizes="(max-width: 800px) 50vw, 22vw" />
+            </span>
+            <span className="reflect">
+              <Bottle product={shown} ml={15} sizes="(max-width: 800px) 50vw, 22vw" />
+            </span>
+          </div>
           <div className="prose">
-            {s.name.map((p) => (
+            <h2>{s.bottleTitle}</h2>
+            {s.bottle.map((p) => (
               <p key={p}>{p}</p>
             ))}
           </div>
@@ -60,81 +66,34 @@ export default async function Story({ params }: { params: Promise<{ lang: string
 
         <section className="section">
           <Divider />
+          <SectionTitle eyebrow={t.steps.eyebrow} title={t.steps.title} />
+          <Steps t={t} />
+        </section>
+
+        <section className="section">
+          <Divider side="right" />
           <SectionTitle title={s.valuesTitle} />
           <div className="pillars">
             {s.values.map((v, i) => (
               <div key={v.title} className="pillar">
                 <span className="pillar-icon">
-                  <Icon name={(["shield", "sparkle", "diamond"] as IconName[])[i]} />
+                  <Icon name={(["diamond", "leaf", "drop"] as IconName[])[i]} />
                 </span>
-                <span className="pillar-num">0{i + 1}</span>
                 <h3>{v.title}</h3>
                 <p className="muted">{v.text}</p>
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="section story-split">
-          <Divider side="right" />
-          <h2>{s.processTitle}</h2>
-          <div className="prose">
-            {s.process.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-            <h3>{s.bottleTitle}</h3>
-            <p>{s.bottle}</p>
-            <h3>{s.ambassadorsTitle}</h3>
-            <p>{s.ambassadors}</p>
+          <div className="hero-ctas story-ctas">
+            <Link href={href(lang, "/shop")} className="button">
+              {t.home.heroCta}
+            </Link>
+            <Link href={href(lang, "/finder")} className="button button-ghost">
+              {t.home.heroSecondary}
+            </Link>
           </div>
         </section>
-
-        <section className="section">
-          <Divider />
-          <SectionTitle eyebrow={t.dna.eyebrow} title={t.dna.title} text={t.dna.text} />
-          <NotesPalette locale={lang} t={t} />
-        </section>
-
-        <section className="section">
-          <Divider />
-          <SectionTitle eyebrow={t.milestones.eyebrow} title={t.milestones.title} />
-          <Milestones t={t} />
-        </section>
-
-        <section className="section">
-          <Divider side="right" />
-          <SectionTitle title={s.roadmapTitle} text={s.roadmapText} />
-          <ol className="roadmap">
-            {s.roadmap.map((r) => (
-              <li key={r.year}>
-                <span className="roadmap-year">
-                  <Icon name="globe" /> {r.year}
-                </span>
-                <div>
-                  <p className="roadmap-title">{r.title}</p>
-                  <p className="muted small">{r.markets}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
       </div>
-
-      <section className="goat">
-        <div className="smoke smoke-soft" aria-hidden="true" />
-        <div className="container goat-inner">
-          <SparkleIcon className="goat-star" />
-          <h2>{s.legacyTitle} 🐐</h2>
-          {s.legacy.map((l) => (
-            <p key={l} className="legacy-line">
-              {l}
-            </p>
-          ))}
-          <Link href={href(lang, "/shop")} className="button">
-            {t.home.heroCta}
-          </Link>
-        </div>
-      </section>
     </>
   );
 }

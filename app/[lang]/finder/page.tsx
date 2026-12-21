@@ -23,7 +23,7 @@ export default async function FinderPage({ params }: { params: Promise<{ lang: s
           <SectionTitle as="h1" title={t.finder.title} text={t.finder.lead} />
         </div>
       </section>
-      <div className="container page finder-page">
+      <div className="container page finder-page" data-calm>
         <Finder />
       </div>
     </>

@@ -98,7 +98,7 @@ export function CheckoutForm({ cardEnabled }: { cardEnabled: boolean }) {
             </label>
             <label className="field">
               <span>{t.checkout.phone}</span>
-              <input name="phone" type="tel" required autoComplete="tel" placeholder="+383 …" />
+              <input name="phone" type="tel" required autoComplete="tel" placeholder="+49 …" />
             </label>
           </div>
         </fieldset>

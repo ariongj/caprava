@@ -16,7 +16,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ lang:
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <div className="container page">
+    <div className="container page" data-calm>
       <SectionTitle as="h1" title={t.checkout.title} />
       <CheckoutForm cardEnabled={Boolean(process.env.STRIPE_SECRET_KEY)} />
     </div>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ClearCart } from "@/components/ClearCart";
 import { OrderDetails } from "@/components/OrderDetails";
 import { SparkleIcon } from "@/components/Sparkle";
+import { isStaticExport } from "@/lib/asset";
 import { href } from "@/lib/format";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
@@ -14,11 +15,11 @@ export default async function Success({ params }: { params: Promise<{ lang: stri
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <div className="container page page-narrow success">
+    <div className="container page page-narrow success" data-calm>
       <ClearCart />
       <SparkleIcon className="success-star" />
-      <h1>{t.success.title}</h1>
-      <p className="lead">{t.success.text}</p>
+      <h1>{isStaticExport ? t.success.titleEmail : t.success.title}</h1>
+      {!isStaticExport && <p className="lead">{t.success.text}</p>}
       <OrderDetails />
       <Link href={href(lang)} className="button">
         {t.success.back}

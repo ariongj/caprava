@@ -1,4 +1,4 @@
-import { maxQtyPerLine, priceFor, shipping, shippingCost } from "./config";
+import { maxQtyPerLine, priceFor, shipping, shippingCost, site } from "./config";
 import { formatPrice } from "./format";
 import type { Locale } from "./i18n";
 import { getProduct } from "./products";
@@ -78,7 +78,7 @@ export function newOrderId(): string {
   const d = new Date();
   const date = `${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `CPR-${date}-${rand}`;
+  return `${site.orderPrefix}-${date}-${rand}`;
 }
 
 export function orderSummaryText(order: PricedOrder, locale: Locale): string {

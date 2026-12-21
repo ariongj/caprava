@@ -39,18 +39,22 @@ function View({ items, gender }: { items: Item[]; gender?: Gender }) {
         ))}
       </nav>
 
-      <h2 className="group-title">{t.shop.available}</h2>
-      {available.length ? (
-        <div className="product-grid">{available.map((p) => <div key={p.slug}>{p.card}</div>)}</div>
-      ) : (
-        <p className="muted">{t.shop.empty}</p>
+      {available.length > 0 && (
+        <>
+          <h2 className="group-title">{t.shop.available}</h2>
+          <div className="product-grid">
+            {available.map((p) => (
+              <div key={p.slug}>{p.card}</div>
+            ))}
+          </div>
+        </>
       )}
 
       {upcoming.length > 0 && (
         <>
           <h2 className="group-title">{t.shop.upcoming}</h2>
           <p className="muted group-text">{t.shop.upcomingText}</p>
-          <div className="product-grid product-grid-small">{upcoming.map((p) => <div key={p.slug}>{p.card}</div>)}</div>
+          <div className="product-grid">{upcoming.map((p) => <div key={p.slug}>{p.card}</div>)}</div>
         </>
       )}
     </>

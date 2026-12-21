@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/AddToCart";
-import { Bottle } from "@/components/Bottle";
+import { PdpBottle } from "@/components/PdpBottle";
 import { EmailCapture } from "@/components/Forms";
 import { NotesPyramid } from "@/components/Notes";
 import { ProductCard } from "@/components/ProductCard";
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang, slug } = await params;
   const product = getProduct(slug);
   if (!isLocale(lang) || !product) return {};
-  const name = product.named ? product.name[lang] : product.character[lang];
+  const name = product.name[lang];
   return {
     title: `${name} — ${product.character[lang]}`,
     description: product.description[lang],
@@ -38,15 +38,18 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
   const product = getProduct(slug);
   if (!isLocale(lang) || !product) notFound();
   const t = getDictionary(lang);
-  const name = product.named ? product.name[lang] : product.character[lang];
-  const related = products.filter((p) => p.slug !== product.slug && p.available).slice(0, 3);
+  const name = product.name[lang];
+  const related = products
+    .filter((p) => p.slug !== product.slug && p.available)
+    .sort((a, b) => Number(b.gender === product.gender) - Number(a.gender === product.gender))
+    .slice(0, 3);
 
   const jsonLd = product.available
     ? {
         "@context": "https://schema.org",
         "@type": "Product",
-        name: `CAPRAVA ${name}`,
-        brand: { "@type": "Brand", name: "CAPRAVA" },
+        name: `${site.name} ${name}`,
+        brand: { "@type": "Brand", name: site.name },
         description: product.description[lang],
         offers: sizes.map((s) => ({
           "@type": "Offer",
@@ -73,16 +76,16 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
       <div className="pdp">
         <div className="pdp-media">
           <div className="pdp-glow" aria-hidden="true" />
-          <Bottle product={product} className="pdp-bottle shine-auto" eager sizes="(max-width: 860px) 80vw, 40vw" />
+          <PdpBottle slug={product.slug} />
         </div>
         <div className="pdp-info">
           <p className="eyebrow">
             {product.gender === "her" ? t.common.forHer : t.common.forHim} · {product.color[lang]}
           </p>
           <h1 className="pdp-name">
-            <ProductName product={product} name={name} />
+            <ProductName name={name} />
           </h1>
-          <p className="pdp-character">{product.named ? product.character[lang] : t.product.nameSoon}</p>
+          <p className="pdp-character">{product.character[lang]}</p>
           <p className="pdp-tagline">{product.tagline[lang]}</p>
           <p className="pdp-description">{product.description[lang]}</p>
 
@@ -117,7 +120,7 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
             {product.notes.top.length > 0 && (
               <details open>
                 <summary>
-                  <Icon name="leaf" /> {t.pdp.notes}
+                  <Icon name="leaf" /> {t.product.notesShort}
                 </summary>
                 <ul className="note-chips">
                   {[...product.notes.top, ...product.notes.middle, ...product.notes.base].map((k) => (
@@ -128,20 +131,20 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
             )}
             <details>
               <summary>
-                <Icon name="spray" /> {t.pdp.howTo}
+                <Icon name="spray" /> {t.product.howTo}
               </summary>
               <ul className="accordion-list">
-                {t.pdp.howToText.map((line) => (
+                {t.product.howToText.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>
             </details>
             <details>
               <summary>
-                <Icon name="truck" /> {t.pdp.delivery}
+                <Icon name="truck" /> {t.product.delivery}
               </summary>
               <ul className="accordion-list">
-                {t.pdp.deliveryText.map((line) => (
+                {t.product.deliveryText.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>

@@ -1,10 +1,12 @@
+import { site } from "./config";
+
 // Delivers orders and form submissions to the store team. Configure email
 // (Resend) and/or a JSON webhook through environment variables; everything is
 // also written to the server log so nothing is lost while those are unset.
 
 type Payload = { kind: string; subject: string; data: Record<string, unknown>; replyTo?: string };
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
@@ -25,7 +27,7 @@ export async function sendEmail(to: string, subject: string, html: string, reply
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.NOTIFY_EMAIL_FROM || "CAPRAVA <onboarding@resend.dev>",
+      from: process.env.NOTIFY_EMAIL_FROM || `${site.name} <onboarding@resend.dev>`,
       to: [to],
       subject,
       html,

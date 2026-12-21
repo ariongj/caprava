@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { site } from "@/lib/config";
 import { isLocale, type Locale } from "@/lib/i18n";
-import { notify, sendEmail } from "@/lib/notify";
+import { escapeHtml, notify, sendEmail } from "@/lib/notify";
 import { newOrderId, orderSummaryText, parseCustomer, priceOrder, type Customer, type PricedOrder } from "@/lib/orders";
 
 function customerText(c: Customer): Record<string, string> {
@@ -26,7 +26,7 @@ async function createStripeSession(orderId: string, order: PricedOrder, customer
     form.set(`line_items[${i}][quantity]`, String(l.qty));
     form.set(`line_items[${i}][price_data][currency]`, "eur");
     form.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(l.unitPrice * 100)));
-    form.set(`line_items[${i}][price_data][product_data][name]`, `CAPRAVA ${l.name}`);
+    form.set(`line_items[${i}][price_data][product_data][name]`, `${site.name} ${l.name}`);
   });
   if (order.shipping > 0) {
     const i = order.lines.length;
@@ -84,18 +84,18 @@ export async function POST(request: Request) {
   const summary = orderSummaryText(order, locale);
   await notify({
     kind: "order",
-    subject: `Porosi e re ${orderId} — ${order.total.toFixed(2)} € (pagesa në dorëzim)`,
+    subject: `New order ${orderId}: €${order.total.toFixed(2)}, cash on delivery`,
     replyTo: customer.email,
     data: { orderId, payment: "cash on delivery", ...customerText(customer), items: summary, lines: order.lines, total: order.total },
   });
   const confirmation =
     locale === "sq"
-      ? `<p>Përshëndetje ${customer.firstName},</p><p>Faleminderit për porosinë <strong>${orderId}</strong>. Do të të kontaktojmë së shpejti për të konfirmuar dërgesën. Pagesa bëhet në dorëzim.</p>`
-      : `<p>Hello ${customer.firstName},</p><p>Thank you for your order <strong>${orderId}</strong>. We will contact you shortly to confirm delivery. Payment is due on delivery.</p>`;
+      ? `<p>Përshëndetje ${escapeHtml(customer.firstName)},</p><p>Faleminderit për porosinë <strong>${orderId}</strong>. Do të të kontaktojmë së shpejti për të konfirmuar dërgesën. Pagesa bëhet në dorëzim.</p>`
+      : `<p>Hello ${escapeHtml(customer.firstName)},</p><p>Thank you for your order <strong>${orderId}</strong>. We will contact you shortly to confirm delivery. Payment is due on delivery.</p>`;
   await sendEmail(
     customer.email,
-    locale === "sq" ? `Porosia jote CAPRAVA ${orderId}` : `Your CAPRAVA order ${orderId}`,
-    `${confirmation}<pre style="font-family:inherit">${summary.replace(/</g, "&lt;")}</pre><p>CAPRAVA</p>`,
+    locale === "sq" ? `Porosia jote ${site.name} ${orderId}` : `Your ${site.name} order ${orderId}`,
+    `${confirmation}<pre style="font-family:inherit">${escapeHtml(summary)}</pre><p>${site.name}</p>`,
   ).catch((err) => console.error("[checkout] confirmation email", err));
 
   return NextResponse.json({ orderId });

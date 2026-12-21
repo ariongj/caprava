@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter, Sora } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
@@ -9,13 +9,17 @@ import { I18nProvider } from "@/components/I18nProvider";
 import { Reveal } from "@/components/Reveal";
 import { ScentMist } from "@/components/ScentMist";
 import { WishlistProvider } from "@/components/WishlistProvider";
+import { asset } from "@/lib/asset";
 import { site } from "@/lib/config";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import "../globals.css";
 
-const display = Sora({ subsets: ["latin", "latin-ext"], weight: ["400", "600", "700"], variable: "--font-display" });
-const body = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body" });
-const serif = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400", "500"], style: ["italic", "normal"], variable: "--font-serif" });
+// Open-licensed fonts bundled in app/fonts, so builds need no outside service.
+const display = localFont({ src: "../fonts/sora-latin-wght-normal.woff2", weight: "100 800", variable: "--font-display", display: "swap" });
+const body = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", weight: "100 900", variable: "--font-body", display: "swap" });
+const serif = localFont({ src: "../fonts/cormorant-garamond-latin-400-italic.woff2", weight: "400", style: "italic", variable: "--font-serif", display: "swap" });
+// The logo and the lettering on the bottles.
+const logo = localFont({ src: "../fonts/italiana-latin-400-normal.woff2", weight: "400", variable: "--font-logo", display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -27,10 +31,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const t = getDictionary(lang);
   return {
     metadataBase: new URL(site.url),
-    title: { default: t.meta.title, template: "%s · CAPRAVA" },
+    title: { default: t.meta.title, template: `%s · ${site.name}` },
     description: t.meta.description,
     alternates: { canonical: `/${lang}`, languages: { sq: "/sq", en: "/en" } },
-    openGraph: { type: "website", siteName: "CAPRAVA", title: t.meta.title, description: t.meta.description, locale: lang === "sq" ? "sq_AL" : "en_GB" },
+    openGraph: { type: "website", siteName: site.name, title: t.meta.title, description: t.meta.description, locale: lang === "sq" ? "sq_AL" : "en_GB", images: [{ url: asset("/collection-og.jpg"), width: 1200, height: 630 }] },
   };
 }
 
@@ -42,20 +46,20 @@ export default async function LangLayout({ children, params }: { children: React
   const t = getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${display.variable} ${body.variable} ${serif.variable}`}>
+    <html lang={lang} className={`${display.variable} ${body.variable} ${serif.variable} ${logo.variable}`}>
       <body>
         <I18nProvider locale={lang} t={t}>
           <CartProvider>
             <WishlistProvider>
-            <a href="#main" className="skip-link">
-              Skip to content
-            </a>
-            <Header />
-            <main id="main">{children}</main>
-            <Footer locale={lang} t={t} />
-            <CartDrawer />
-            <ScentMist />
-            <Reveal />
+              <a href="#main" className="skip-link">
+                {t.nav.skip}
+              </a>
+              <Header />
+              <main id="main">{children}</main>
+              <Footer locale={lang} t={t} />
+              <CartDrawer />
+              <ScentMist />
+              <Reveal />
             </WishlistProvider>
           </CartProvider>
         </I18nProvider>

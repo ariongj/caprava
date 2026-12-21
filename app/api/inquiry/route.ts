@@ -29,10 +29,10 @@ export async function POST(request: Request) {
   }
 
   const subjects: Record<string, string> = {
-    newsletter: `Abonim i ri: ${data.email}`,
-    notify: `Më njofto për ${data.product ?? "fragrancë"}: ${data.email}`,
-    contact: `Mesazh nga ${data.name}`,
-    partnership: `Bashkëpunim (${data.type ?? "—"}) nga ${data.name}`,
+    newsletter: `New subscriber: ${data.email}`,
+    notify: `Notify when ${data.product ?? "a fragrance"} launches: ${data.email}`,
+    contact: `Message from ${data.name}`,
+    partnership: `Partnership request (${data.type ?? "general"}) from ${data.name}`,
   };
   await notify({ kind, subject: subjects[kind], data, replyTo: data.email });
   return NextResponse.json({ ok: true });

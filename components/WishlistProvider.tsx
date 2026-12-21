@@ -6,7 +6,7 @@ import { getProduct } from "@/lib/products";
 type WishlistValue = { slugs: string[]; ready: boolean; has: (slug: string) => boolean; toggle: (slug: string) => void };
 
 const WishlistContext = createContext<WishlistValue | null>(null);
-const KEY = "caprava-wishlist";
+const KEY = "store-wishlist";
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const [slugs, setSlugs] = useState<string[]>([]);

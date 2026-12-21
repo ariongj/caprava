@@ -1,17 +1,17 @@
+"use client";
+
 import Link from "next/link";
-import { getDictionary, defaultLocale } from "@/lib/i18n";
+import { useI18n } from "@/components/I18nProvider";
+import { href } from "@/lib/format";
 
 export default function NotFound() {
-  const t = getDictionary(defaultLocale);
-  const en = getDictionary("en");
+  const { locale, t } = useI18n();
   return (
     <div className="container page page-narrow success">
       <h1>{t.notFound.title}</h1>
-      <p className="lead">
-        {t.notFound.text} / {en.notFound.text}
-      </p>
-      <Link href="/" className="button">
-        CAPRAVA
+      <p className="lead">{t.notFound.text}</p>
+      <Link href={href(locale)} className="button">
+        {t.success.back}
       </Link>
     </div>
   );

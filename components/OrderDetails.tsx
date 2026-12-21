@@ -11,7 +11,7 @@ function Details() {
   const { t } = useI18n();
   const params = useSearchParams();
   const order = params.get("order");
-  const orderId = order && /^CPR-[0-9A-Z-]{4,20}$/.test(order) ? order : undefined;
+  const orderId = order && /^[A-Z]{2,6}-[0-9A-Z-]{4,20}$/.test(order) ? order : undefined;
   return (
     <>
       {isStaticExport && <p className="order-note">{fill(t.byEmail.order, { email: site.email })}</p>}

@@ -28,7 +28,7 @@ export function AddToCart({ slug }: { slug: string }) {
             <span className="size-ml">{s.ml} ML</span>
             <span className="size-label">{s.label[locale]}</span>
             <span className="size-price">{formatPrice(s.price, locale)}</span>
-            <span className="size-sprays">{fill(t.pdp.sprays, { n: String(s.ml * 10) })}</span>
+            <span className="size-sprays">{fill(t.product.sprays, { n: String(s.ml * 10) })}</span>
           </button>
         ))}
       </div>

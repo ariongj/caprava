@@ -1,10 +1,12 @@
 import { shipping, site } from "./config";
 import type { Locale } from "./i18n";
 
+const countries = (l: Locale) => shipping.countries.map((c) => c.name[l]).join(", ");
+
 type Doc = { title: string; sections: { heading: string; body: string[] }[] };
 
-// TODO: draft texts — have them reviewed by a lawyer and fill in the company's
-// legal name, business number and address before launch.
+// Template texts. Have them reviewed by a lawyer and complete the company details
+// in lib/config.ts before opening the store.
 export const legalDocs: Record<string, Record<Locale, Doc>> = {
   shipping: {
     sq: {
@@ -13,13 +15,13 @@ export const legalDocs: Record<string, Record<Locale, Doc>> = {
         {
           heading: "Ku dërgojmë",
           body: [
-            "Aktualisht dërgojmë në Kosovë, Shqipëri, Maqedoni të Veriut dhe Mal të Zi.",
+            `Dërgojmë në: ${countries("sq")}.`,
             `Transporti është falas për porosi mbi ${shipping.freeFrom} €. Për porositë më të vogla, kostoja llogaritet në pagesë sipas shtetit.`,
           ],
         },
         {
           heading: "Afati i dërgesës",
-          body: ["Porositë në Kosovë arrijnë zakonisht brenda 1–3 ditëve të punës; në shtetet e tjera brenda 3–6 ditëve të punës."],
+          body: ["Porositë nisen brenda një dite pune dhe zakonisht arrijnë pas 2–5 ditësh pune."],
         },
         {
           heading: "Kthimet",
@@ -37,13 +39,13 @@ export const legalDocs: Record<string, Record<Locale, Doc>> = {
         {
           heading: "Where we ship",
           body: [
-            "We currently ship to Kosovo, Albania, North Macedonia and Montenegro.",
+            `We ship to ${countries("en")}.`,
             `Shipping is free on orders over €${shipping.freeFrom}. For smaller orders the cost is calculated at checkout based on the country.`,
           ],
         },
         {
           heading: "Delivery times",
-          body: ["Orders within Kosovo usually arrive in 1–3 working days; other countries in 3–6 working days."],
+          body: ["Orders leave within one working day and usually arrive 2–5 working days later."],
         },
         {
           heading: "Returns",
@@ -60,7 +62,7 @@ export const legalDocs: Record<string, Record<Locale, Doc>> = {
     sq: {
       title: "Kushtet e shitjes",
       sections: [
-        { heading: "Shitësi", body: ["Produktet në këtë faqe shiten nga CAPRAVA, me seli në Kosovë."] },
+        { heading: "Shitësi", body: [`Produktet në këtë faqe shiten nga ${site.name}, ${site.company}.`] },
         { heading: "Çmimet", body: ["Të gjitha çmimet janë në euro dhe përfshijnë TVSH-në. Kostoja e transportit shfaqet para përfundimit të porosisë."] },
         {
           heading: "Porosia dhe pagesa",
@@ -75,7 +77,7 @@ export const legalDocs: Record<string, Record<Locale, Doc>> = {
     en: {
       title: "Terms of sale",
       sections: [
-        { heading: "Seller", body: ["Products on this site are sold by CAPRAVA, based in Kosovo."] },
+        { heading: "Seller", body: [`Products on this site are sold by ${site.name}, ${site.company}.`] },
         { heading: "Prices", body: ["All prices are in euro and include VAT. Shipping costs are shown before you place your order."] },
         {
           heading: "Orders and payment",
@@ -98,11 +100,11 @@ export const legalDocs: Record<string, Record<Locale, Doc>> = {
         },
         {
           heading: "Pse i përdorim",
-          body: ["Për të përpunuar dhe dërguar porositë, për t’iu përgjigjur mesazheve dhe — vetëm nëse abonohesh — për të të dërguar lajme nga CAPRAVA."],
+          body: [`Për të përpunuar dhe dërguar porositë, për t’iu përgjigjur mesazheve dhe, vetëm nëse abonohesh, për të të dërguar lajme nga ${site.name}.`],
         },
         {
           heading: "Pagesat",
-          body: ["Pagesat me kartelë përpunohen nga Stripe. CAPRAVA nuk i ruan të dhënat e kartelës."],
+          body: [`Pagesat me kartelë përpunohen nga Stripe. ${site.name} nuk i ruan të dhënat e kartelës.`],
         },
         { heading: "Të drejtat e tua", body: [`Mund të kërkosh qasje, korrigjim ose fshirje të të dhënave të tua duke na shkruar në ${site.email}.`] },
       ],
@@ -113,9 +115,9 @@ export const legalDocs: Record<string, Record<Locale, Doc>> = {
         { heading: "What we collect", body: ["Your name, contact details and delivery address, provided when you order or use our forms."] },
         {
           heading: "Why we use it",
-          body: ["To process and deliver orders, reply to messages and — only if you subscribe — send you news from CAPRAVA."],
+          body: [`To process and deliver orders, reply to messages and, only if you subscribe, send you news from ${site.name}.`],
         },
-        { heading: "Payments", body: ["Card payments are processed by Stripe. CAPRAVA never stores your card details."] },
+        { heading: "Payments", body: [`Card payments are processed by Stripe. ${site.name} never stores your card details.`] },
         { heading: "Your rights", body: [`You can request access to, correction of or deletion of your data by emailing ${site.email}.`] },
       ],
     },

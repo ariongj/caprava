@@ -26,7 +26,7 @@ export type NoteKey =
 
 export type Tier = "top" | "middle" | "base";
 
-// The CAPRAVA ingredient palette, as described in "ADN-ja e CAPRAVA-s".
+// The ingredients the collection is composed from.
 export const notes: Record<NoteKey, { tier: Tier; family: T; name: T; trait: T }> = {
   bergamot: { tier: "top", family: { sq: "Citrus", en: "Citrus" }, name: { sq: "Bergamot", en: "Bergamot" }, trait: { sq: "Freski", en: "Freshness" } },
   raspberry: { tier: "top", family: { sq: "Fruta", en: "Fruit" }, name: { sq: "Mjedër", en: "Raspberry" }, trait: { sq: "Frutore", en: "Fruity" } },
@@ -52,180 +52,154 @@ export const notes: Record<NoteKey, { tier: Tier; family: T; name: T; trait: T }
 export type Gender = "her" | "him";
 
 export type Product = {
+  // Also the name of the bottle images in public/bottles.
   slug: string;
   name: T;
-  // Whether the fragrance has its final public name. Until then the site shows
-  // its character ("Pasion", "Elegancë"…) as the name.
-  named: boolean;
   gender: Gender;
+  // false shows "coming soon" and a notify-me form instead of the buy button.
   available: boolean;
+  // Shown large at the top of the home page. Keep it to two.
+  featured?: boolean;
   color: T;
   character: T;
-  // Bottle colours: liquid, glass highlight and the accent used around the product.
-  hex: { liquid: string; glow: string; accent: string };
-  // Brand wordmark for the fragrance name (public/brand), with its width/height ratio.
-  wordmark?: { src: string; ratio: number };
+  // Mist and glow colour, and the accent used for text around the product.
+  hex: { glow: string; accent: string };
   tagline: T;
   description: T;
   notes: { top: NoteKey[]; middle: NoteKey[]; base: NoteKey[] };
 };
 
-// TODO: the per-fragrance note pyramids below are drafts built from the CAPRAVA
-// ingredient palette. Replace them with the final formulas from the chemist.
 export const products: Product[] = [
   {
-    slug: "souverian",
-    name: { sq: "Souverian", en: "Souverian" },
-    named: true,
+    slug: "noir",
+    name: { en: "Noir", sq: "Noir" },
     gender: "him",
     available: true,
-    color: { sq: "E zezë", en: "Black" },
-    character: { sq: "Mister", en: "Mystery" },
-    hex: { liquid: "#151314", glow: "#8a8486", accent: "#b8a27a" },
-    wordmark: { src: "/brand/souverian.svg", ratio: 4112 / 684 },
-    tagline: {
-      sq: "Prezenca që nuk ka nevojë të flasë.",
-      en: "A presence that never needs to speak.",
-    },
+    featured: true,
+    color: { en: "Black", sq: "E zezë" },
+    character: { en: "Quiet and deep", sq: "E qetë dhe e thellë" },
+    hex: { glow: "#8d7f74", accent: "#d3b98c" },
+    tagline: { en: "The last one to leave the room.", sq: "E fundit që del nga dhoma." },
     description: {
-      sq: "Souverian është fragranca e misterit. Hapet me freski bergamoti dhe nxehtësi kardamomi, kalon në një zemër të qetë livandoje dhe neroli, dhe mbyllet në një bazë të thellë drurore e amberike që qëndron gjatë pasi ti largohesh.",
-      en: "Souverian is the fragrance of mystery. It opens with bright bergamot and the heat of cardamom, settles into a calm heart of lavender and neroli, and closes on a deep woody, ambery base that lingers long after you leave the room.",
+      en: "Cardamom and saffron open warm and dry. Lavender keeps the middle clean, then cedarwood, vetiver and labdanum settle in and stay close to the skin until late.",
+      sq: "Kardamomi dhe shafrani hapen ngrohtë dhe thatë. Livandoja e mban mesin të pastër, pastaj kedri, vetiveri dhe labdanumi ulen dhe qëndrojnë pranë lëkurës deri vonë.",
     },
-    notes: {
-      top: ["bergamot", "cardamom", "saffron"],
-      middle: ["lavender", "neroli"],
-      base: ["ambroxan", "cedarwood", "vetiver", "labdanum"],
-    },
+    notes: { top: ["cardamom", "saffron", "bergamot"], middle: ["lavender", "neroli"], base: ["cedarwood", "vetiver", "labdanum", "ambroxan"] },
   },
   {
-    slug: "tittara",
-    name: { sq: "Tittara", en: "Tittara" },
-    named: true,
+    slug: "violette",
+    name: { en: "Violette", sq: "Violette" },
     gender: "her",
     available: true,
-    color: { sq: "Vjollcë", en: "Violet" },
-    character: { sq: "Aristokraci", en: "Aristocracy" },
-    hex: { liquid: "#5b2a86", glow: "#a77fd1", accent: "#c9a6e8" },
-    wordmark: { src: "/brand/tittara.svg", ratio: 2736 / 600 },
-    tagline: {
-      sq: "Elegancë që lind me ty.",
-      en: "Elegance you were born with.",
-    },
+    featured: true,
+    color: { en: "Violet", sq: "Vjollcë" },
+    character: { en: "Soft and sure", sq: "E butë dhe e sigurt" },
+    hex: { glow: "#a083e0", accent: "#c3aef0" },
+    tagline: { en: "Flowers, after dark.", sq: "Lule, pasi bie nata." },
     description: {
-      sq: "Tittara është fragranca e aristokracisë. Mjedra dhe bergamoti hapin një zemër lulesh — jasemin, trëndafil dhe lule portokalli — mbi një bazë kremoze vaniljeje, tonke dhe sandali. E butë, e sigurt dhe e paharrueshme.",
-      en: "Tittara is the fragrance of aristocracy. Raspberry and bergamot open onto a floral heart of jasmine, rose and orange blossom, resting on a creamy base of vanilla, tonka and sandalwood. Soft, assured and unforgettable.",
+      en: "Raspberry and bergamot give way to jasmine and rose in full bloom. Vanilla and sandalwood round it off, creamy without turning sugary.",
+      sq: "Mjedra dhe bergamoti ua lënë vendin jaseminit dhe trëndafilit në lulëzim të plotë. Vanilja dhe sandali e mbyllin, kremoze por jo e tepruar.",
     },
-    notes: {
-      top: ["raspberry", "bergamot"],
-      middle: ["jasmine", "rose", "orangeBlossom"],
-      base: ["vanilla", "tonka", "sandalwood", "ambrettolide"],
-    },
+    notes: { top: ["raspberry", "bergamot"], middle: ["jasmine", "rose", "orangeBlossom"], base: ["vanilla", "sandalwood", "ambrettolide"] },
   },
   {
-    slug: "pasion",
-    name: { sq: "Pasion", en: "Passion" },
-    named: false,
+    slug: "rouge",
+    name: { en: "Rouge", sq: "Rouge" },
+    gender: "her",
+    available: true,
+    color: { en: "Red", sq: "E kuqe" },
+    character: { en: "Bold and warm", sq: "E guximshme dhe e ngrohtë" },
+    hex: { glow: "#e2464c", accent: "#f0898b" },
+    tagline: { en: "It does not ask first.", sq: "Nuk pyet para se të hyjë." },
+    description: {
+      en: "Saffron and raspberry over a dark rose. The base is amber and tonka, warm enough to notice from across a table.",
+      sq: "Shafran dhe mjedër mbi një trëndafil të errët. Baza është amber dhe tonka, aq e ngrohtë sa ndihet në anën tjetër të tavolinës.",
+    },
+    notes: { top: ["saffron", "raspberry"], middle: ["rose", "jasmine"], base: ["tonka", "ambroxan", "labdanum"] },
+  },
+  {
+    slug: "rose",
+    name: { en: "Rose", sq: "Rose" },
+    gender: "her",
+    available: true,
+    color: { en: "Pink", sq: "Rozë" },
+    character: { en: "Light and bright", sq: "E lehtë dhe e ndritshme" },
+    hex: { glow: "#e98aa6", accent: "#f4b6c8" },
+    tagline: { en: "A good morning, bottled.", sq: "Një mëngjes i mirë, në shishe." },
+    description: {
+      en: "Fresh rose petals with neroli and a little bergamot. Clean musk underneath keeps it airy all day.",
+      sq: "Petale trëndafili të freskëta me neroli dhe pak bergamot. Musku i pastër poshtë e mban të ajrosur gjithë ditën.",
+    },
+    notes: { top: ["bergamot", "raspberry"], middle: ["rose", "neroli"], base: ["ambrettolide", "cashmeran"] },
+  },
+  {
+    slug: "blanc",
+    name: { en: "Blanc", sq: "Blanc" },
     gender: "her",
     available: false,
-    color: { sq: "E kuqja", en: "Red" },
-    character: { sq: "Pasion", en: "Passion" },
-    hex: { liquid: "#8e1b24", glow: "#e0606a", accent: "#e0606a" },
-    tagline: { sq: "Së shpejti.", en: "Coming soon." },
+    color: { en: "White", sq: "E bardhë" },
+    character: { en: "Clean and calm", sq: "E pastër dhe e qetë" },
+    hex: { glow: "#d9cdb4", accent: "#ece2cc" },
+    tagline: { en: "Fresh sheets, open window.", sq: "Çarçafë të freskët, dritare e hapur." },
     description: {
-      sq: "Fragranca e pasionit — e ngrohtë, e guximshme dhe e pamohueshme. Pjesë e koleksionit të ardhshëm të CAPRAVA-s.",
-      en: "The fragrance of passion — warm, bold and undeniable. Part of the upcoming CAPRAVA collection.",
+      en: "Neroli and orange blossom on a bed of white musk and sandalwood. The quietest one in the collection.",
+      sq: "Neroli dhe lule portokalli mbi musk të bardhë dhe sandal. Më e qeta e koleksionit.",
     },
-    notes: { top: [], middle: [], base: [] },
+    notes: { top: ["bergamot"], middle: ["neroli", "orangeBlossom"], base: ["sandalwood", "ambrettolide"] },
   },
   {
-    slug: "feminitet",
-    name: { sq: "Feminitet", en: "Femininity" },
-    named: false,
-    gender: "her",
-    available: false,
-    color: { sq: "Rozë", en: "Pink" },
-    character: { sq: "Feminitet", en: "Femininity" },
-    hex: { liquid: "#c9728f", glow: "#f2b3c8", accent: "#f2b3c8" },
-    tagline: { sq: "Së shpejti.", en: "Coming soon." },
+    slug: "bleu",
+    name: { en: "Bleu", sq: "Bleu" },
+    gender: "him",
+    available: true,
+    color: { en: "Blue", sq: "E kaltër" },
+    character: { en: "Cool and composed", sq: "E freskët dhe e përmbajtur" },
+    hex: { glow: "#5b8be6", accent: "#93b5f2" },
+    tagline: { en: "A clean shirt and somewhere to be.", sq: "Këmishë e pastër dhe një vend ku të presin." },
     description: {
-      sq: "Fragranca e feminitetit — e butë, e ndritshme dhe plot hijeshi. Pjesë e koleksionit të ardhshëm të CAPRAVA-s.",
-      en: "The fragrance of femininity — soft, luminous and full of grace. Part of the upcoming CAPRAVA collection.",
+      en: "Bright bergamot, lavender and neroli, with vetiver keeping it dry. An easy choice for work and everything after it.",
+      sq: "Bergamot i ndritshëm, livando dhe neroli, me vetiver që e mban të thatë. Zgjedhje e lehtë për punë dhe për çdo gjë pas saj.",
     },
-    notes: { top: [], middle: [], base: [] },
+    notes: { top: ["bergamot", "cardamom"], middle: ["lavender", "neroli"], base: ["vetiver", "ambroxan", "cedarwood"] },
   },
   {
-    slug: "pasterti",
-    name: { sq: "Pastërti", en: "Purity" },
-    named: false,
-    gender: "her",
-    available: false,
-    color: { sq: "E bardha", en: "White" },
-    character: { sq: "Pastërti", en: "Purity" },
-    hex: { liquid: "#e9e4d8", glow: "#ffffff", accent: "#e9e4d8" },
-    tagline: { sq: "Së shpejti.", en: "Coming soon." },
+    slug: "ambre",
+    name: { en: "Ambre", sq: "Ambre" },
+    gender: "him",
+    available: true,
+    color: { en: "Amber", sq: "Qelibar" },
+    character: { en: "Warm and generous", sq: "E ngrohtë dhe bujare" },
+    hex: { glow: "#e08a3c", accent: "#f2b277" },
+    tagline: { en: "The good seat by the fire.", sq: "Vendi i mirë pranë zjarrit." },
     description: {
-      sq: "Fragranca e pastërtisë — e qartë, e lehtë dhe e sinqertë. Pjesë e koleksionit të ardhshëm të CAPRAVA-s.",
-      en: "The fragrance of purity — clear, light and sincere. Part of the upcoming CAPRAVA collection.",
+      en: "Nutmeg and cardamom melt into tonka, vanilla and labdanum. Made for cold evenings and heavy coats.",
+      sq: "Arrëmyshku dhe kardamomi shkrihen në tonka, vanilje dhe labdanum. Për mbrëmje të ftohta dhe pallto të rënda.",
     },
-    notes: { top: [], middle: [], base: [] },
+    notes: { top: ["nutmeg", "cardamom"], middle: ["orangeBlossom", "lavender"], base: ["tonka", "vanilla", "labdanum", "ambroxan"] },
   },
   {
-    slug: "elegance",
-    name: { sq: "Elegancë", en: "Elegance" },
-    named: false,
+    slug: "vert",
+    name: { en: "Vert", sq: "Vert" },
     gender: "him",
     available: false,
-    color: { sq: "E kaltër", en: "Blue" },
-    character: { sq: "Elegancë", en: "Elegance" },
-    hex: { liquid: "#1f3f78", glow: "#6f95d8", accent: "#7fa3e3" },
-    tagline: { sq: "Së shpejti.", en: "Coming soon." },
+    color: { en: "Green", sq: "E gjelbër" },
+    character: { en: "Crisp and alive", sq: "E freskët dhe e gjallë" },
+    hex: { glow: "#58b184", accent: "#8fd3b0" },
+    tagline: { en: "Rain on warm ground.", sq: "Shi mbi tokë të ngrohtë." },
     description: {
-      sq: "Fragranca e elegancës — e ftohtë, e pastër dhe e përmbajtur. Pjesë e koleksionit të ardhshëm të CAPRAVA-s.",
-      en: "The fragrance of elegance — cool, clean and composed. Part of the upcoming CAPRAVA collection.",
+      en: "Bergamot and neroli over vetiver and cedarwood. Earthy, green and slightly bitter in the best way.",
+      sq: "Bergamot dhe neroli mbi vetiver dhe kedër. Tokësore, e gjelbër dhe pak e hidhur, në mënyrën më të mirë.",
     },
-    notes: { top: [], middle: [], base: [] },
-  },
-  {
-    slug: "ngrohtesi",
-    name: { sq: "Ngrohtësi", en: "Warmth" },
-    named: false,
-    gender: "him",
-    available: false,
-    color: { sq: "Portokalli", en: "Orange" },
-    character: { sq: "Ngrohtësi", en: "Warmth" },
-    hex: { liquid: "#b8561b", glow: "#f29a5b", accent: "#f29a5b" },
-    tagline: { sq: "Së shpejti.", en: "Coming soon." },
-    description: {
-      sq: "Fragranca e ngrohtësisë — erëzore, e afërt dhe mikpritëse. Pjesë e koleksionit të ardhshëm të CAPRAVA-s.",
-      en: "The fragrance of warmth — spiced, close and welcoming. Part of the upcoming CAPRAVA collection.",
-    },
-    notes: { top: [], middle: [], base: [] },
-  },
-  {
-    slug: "freski",
-    name: { sq: "Freski", en: "Freshness" },
-    named: false,
-    gender: "him",
-    available: false,
-    color: { sq: "E gjelbra", en: "Green" },
-    character: { sq: "Freski", en: "Freshness" },
-    hex: { liquid: "#1f5a3d", glow: "#6fc095", accent: "#7cc9a0" },
-    tagline: { sq: "Së shpejti.", en: "Coming soon." },
-    description: {
-      sq: "Fragranca e freskisë — e gjallë, e gjelbër dhe plot energji. Pjesë e koleksionit të ardhshëm të CAPRAVA-s.",
-      en: "The fragrance of freshness — vivid, green and full of energy. Part of the upcoming CAPRAVA collection.",
-    },
-    notes: { top: [], middle: [], base: [] },
+    notes: { top: ["bergamot", "nutmeg"], middle: ["neroli"], base: ["vetiver", "cedarwood", "cashmeran"] },
   },
 ];
 
-// Studio photo (with backdrop) and the cut-out bottle used across the site.
-export function productImage(slug: string): string {
-  return asset(`/products/${slug}.jpg`);
-}
+// Rendered bottles (scripts/bottles). Both sizes share one frame, so 15 ML
+// sits next to 75 ML at its true scale.
+export const BOTTLE_FRAME = { width: 880, height: 1348 };
 
-export function productCutout(slug: string, width?: 360): string {
-  return asset(`/products/cutout/${slug}${width ? `-${width}` : ""}.webp`);
+export function bottleImage(slug: string, ml = 75, width: 880 | 440 = 880): string {
+  return asset(`/bottles/${slug}-${ml <= 15 ? 15 : 75}${width === 440 ? "-440" : ""}.webp`);
 }
 
 export function getProduct(slug: string): Product | undefined {

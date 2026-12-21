@@ -20,12 +20,11 @@ export default async function Partners({ params }: { params: Promise<{ lang: str
     <div className="container page">
       <SectionTitle as="h1" title={t.partners.title} text={t.partners.lead} />
       <div className="partner-types">
-        {Object.entries(t.partners.types).map(([key, v], i) => (
+        {Object.entries(t.partners.types).map(([key, v]) => (
           <div key={key} className="pillar">
             <span className="pillar-icon">
-              <Icon name={({ partner: "store", distributor: "globe", influencer: "star", investor: "chart" } as Record<string, IconName>)[key]} />
+              <Icon name={({ partner: "store", distributor: "globe", creator: "star" } as Record<string, IconName>)[key]} />
             </span>
-            <span className="pillar-num">0{i + 1}</span>
             <h3>{v.title}</h3>
             <p className="muted">{v.text}</p>
           </div>

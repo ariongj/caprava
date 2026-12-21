@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { site, shipping } from "@/lib/config";
-import { fill } from "@/lib/i18n";
-import { formatPrice, href } from "@/lib/format";
+import { site } from "@/lib/config";
+import { href } from "@/lib/format";
 import { useCart } from "./CartProvider";
 import { Icon, type IconName } from "./Icon";
 import { useI18n } from "./I18nProvider";
@@ -42,7 +41,7 @@ export function Header() {
     { href: href(locale, "/shop"), label: t.nav.shop },
     { href: href(locale, "/shop?for=her"), label: t.nav.her },
     { href: href(locale, "/shop?for=him"), label: t.nav.him },
-    { href: href(locale, "/finder"), label: t.nav2.finder, optional: true },
+    { href: href(locale, "/finder"), label: t.nav.finder, optional: true },
   ];
   const right = [
     { href: href(locale, "/story"), label: t.nav.story },
@@ -53,11 +52,11 @@ export function Header() {
     { href: href(locale, "/shop"), label: t.nav.shop, icon: "bag" },
     { href: href(locale, "/shop?for=her"), label: t.nav.her, icon: "floral" },
     { href: href(locale, "/shop?for=him"), label: t.nav.him, icon: "woody" },
-    { href: href(locale, "/finder"), label: t.nav2.finder, icon: "compass" },
-    { href: href(locale, "/wishlist"), label: t.nav2.wishlist, icon: "heart" },
+    { href: href(locale, "/finder"), label: t.nav.finder, icon: "compass" },
+    { href: href(locale, "/wishlist"), label: t.nav.wishlist, icon: "heart" },
     { href: href(locale, "/story"), label: t.nav.story, icon: "book" },
     { href: href(locale, "/partners"), label: t.nav.partners, icon: "star" },
-    { href: href(locale, "/faq"), label: t.nav2.faq, icon: "sparkle" },
+    { href: href(locale, "/faq"), label: t.nav.faq, icon: "sparkle" },
     { href: href(locale, "/contact"), label: t.nav.contact, icon: "mail" },
   ];
   const wishCount = wishlist.ready ? wishlist.slugs.length : 0;
@@ -65,7 +64,7 @@ export function Header() {
   return (
     <>
       <div className="announce">
-        {site.preorder ? t.preorderNotice : fill(t.announce, { amount: formatPrice(shipping.freeFrom, locale) })}
+        {site.preorder ? t.preorderNotice : t.announce}
       </div>
       <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
         <div className="container header-inner">
@@ -84,7 +83,7 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <Link href={href(locale)} className="wordmark" aria-label="CAPRAVA">
+          <Link href={href(locale)} className="wordmark" aria-label={site.name}>
             <Logo />
           </Link>
           <div className="header-actions">
@@ -96,10 +95,10 @@ export function Header() {
               ))}
             </nav>
             <LangSwitch />
-            <button className="icon-button" onClick={() => setSearchOpen(true)} aria-label={t.nav2.search}>
+            <button className="icon-button" onClick={() => setSearchOpen(true)} aria-label={t.nav.search}>
               <Icon name="search" />
             </button>
-            <Link href={href(locale, "/wishlist")} className="icon-button header-wish" aria-label={`${t.nav2.wishlist} (${wishCount})`}>
+            <Link href={href(locale, "/wishlist")} className="icon-button header-wish" aria-label={`${t.nav.wishlist} (${wishCount})`}>
               <Icon name="heart" />
               {wishCount > 0 && <span className="cart-count">{wishCount}</span>}
             </Link>
@@ -120,12 +119,16 @@ export function Header() {
           ))}
         </nav>
         <div className="mobile-menu-foot">
-          <a href={site.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" tabIndex={menuOpen ? 0 : -1}>
-            <Icon name="instagram" />
-          </a>
-          <a href={site.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" tabIndex={menuOpen ? 0 : -1}>
-            <Icon name="tiktok" />
-          </a>
+          {site.instagram && (
+            <a href={site.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" tabIndex={menuOpen ? 0 : -1}>
+              <Icon name="instagram" />
+            </a>
+          )}
+          {site.tiktok && (
+            <a href={site.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" tabIndex={menuOpen ? 0 : -1}>
+              <Icon name="tiktok" />
+            </a>
+          )}
           <a href={`mailto:${site.email}`} tabIndex={menuOpen ? 0 : -1}>
             <Icon name="mail" />
             {site.email}

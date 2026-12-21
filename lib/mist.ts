@@ -1,15 +1,16 @@
-// The CAPRAVA "scent show": as the visitor scrolls, a bottle glides in from a
+// The "scent show": as the visitor scrolls, a bottle glides in from a
 // side of the screen, its atomiser is pressed twice and a fine perfume jet
 // opens into a drifting cloud across the page, then the bottle glides away
 // and the page keeps that fragrance's colour. Between bottles, light spritzes
 // drift in from the edges on scroll. Framework-free.
 
-export type Scent = { slug: string; color: string; image: string };
+// label is the SVG lettering from lib/label.ts, laid over the image.
+export type Scent = { slug: string; color: string; image: string; label: string };
 
-// Geometry of the cut-out bottle images (public/products/cutout), as fractions
-// of the image: the cap ends at capBottom, the atomiser's orifice sits near the
-// top of the cap on either side.
-const BOTTLE = { ratio: 441 / 675, capBottom: 0.28, orificeY: 0.075, orificeX: 0.29 };
+// Geometry of the bottle renders (public/bottles) as fractions of the image:
+// the spray leaves near the top of the cap, on either side. Where the cap ends
+// is set by the clip-paths of .scent-cameo-cap and .scent-cameo-body.
+const BOTTLE = { ratio: 880 / 1348, orificeY: 0.05, orificeX: 0.32 };
 
 type Particle = {
   x: number;
@@ -168,16 +169,23 @@ export function startScentShow(opts: {
   const timers: number[] = [];
   const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
 
-  const layer = (src: string, part: "cap" | "body") => {
+  const layer = (src: string) => {
     const img = document.createElement("img");
     img.src = src;
     img.alt = "";
-    img.className = `scent-cameo-${part}`;
     return img;
   };
 
   const cameo = () => {
     if (busy) return;
+    // Stay out of the way where people are choosing or typing: pages marked
+    // data-calm, and product pages on phones. The page still takes the colour.
+    const focused = opts.focus();
+    if (document.querySelector("[data-calm]") || (small() && focused)) {
+      const own = scents.find((s) => s.slug === focused);
+      if (own) setTint(own.color);
+      return;
+    }
     busy = true;
     const scent = pick();
     const left = fromLeft;
@@ -196,8 +204,12 @@ export function startScentShow(opts: {
     el.style[left ? "left" : "right"] = `${small() ? 6 : Math.max(24, w * 0.04)}px`;
     const glow = document.createElement("span");
     glow.className = "scent-cameo-glow";
-    const body = layer(scent.image, "body");
-    const cap = layer(scent.image, "cap");
+    const body = document.createElement("span");
+    body.className = "scent-cameo-body";
+    body.innerHTML = scent.label;
+    body.prepend(layer(scent.image));
+    const cap = layer(scent.image);
+    cap.className = "scent-cameo-cap";
     el.append(glow, body, cap);
     stage.appendChild(el);
 

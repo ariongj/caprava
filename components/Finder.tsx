@@ -10,10 +10,11 @@ import { Icon, type IconName } from "./Icon";
 import { useI18n } from "./I18nProvider";
 import { ProductName } from "./Wordmark";
 
-// Which upcoming fragrance matches each scent family, per collection.
-const upcomingFor: Record<"her" | "him", Record<string, string>> = {
-  her: { fresh: "pasterti", floral: "feminitet", warm: "pasion", woody: "pasion", sweet: "feminitet" },
-  him: { fresh: "freski", floral: "elegance", warm: "ngrohtesi", woody: "elegance", sweet: "ngrohtesi" },
+// Suggestion and runner-up for each scent family. The first of each pair must
+// be a fragrance that is on sale.
+const matches: Record<"her" | "him", Record<string, [string, string]>> = {
+  her: { fresh: ["rose", "blanc"], floral: ["violette", "rose"], warm: ["rouge", "violette"], woody: ["rouge", "blanc"], sweet: ["violette", "rouge"] },
+  him: { fresh: ["bleu", "vert"], floral: ["bleu", "ambre"], warm: ["ambre", "noir"], woody: ["noir", "vert"], sweet: ["ambre", "noir"] },
 };
 
 export function Finder() {
@@ -25,8 +26,9 @@ export function Finder() {
 
   if (done) {
     const gender = answers[0] === "him" ? "him" : "her";
-    const main = getProduct(gender === "him" ? "souverian" : "tittara") as Product;
-    const extra = getProduct(upcomingFor[gender][answers[2]] ?? "") as Product | undefined;
+    const pair = matches[gender][answers[2]] ?? matches[gender].floral;
+    const main = getProduct(pair[0]) as Product;
+    const extra = getProduct(pair[1]);
     const moment = answers[1] as "day" | "night" | "always";
     return (
       <div className="finder-result" style={{ "--glow": main.hex.glow, "--accent": main.hex.accent } as React.CSSProperties}>
@@ -36,10 +38,12 @@ export function Finder() {
         <div className="finder-result-body">
           <p className="eyebrow">{f.resultEyebrow}</p>
           <h2 className="pdp-name">
-            <ProductName product={main} name={main.name[locale]} />
+            <ProductName name={main.name[locale]} />
           </h2>
           <p className="pdp-character">{main.character[locale]}</p>
-          <p className="lead">{f.resultText} {f[moment]}</p>
+          <p className="lead">
+            {main.description[locale]} {f[moment]}
+          </p>
           <div className="hero-ctas">
             <Link href={href(locale, `/shop/${main.slug}`)} className="button">
               {f.shop} <Icon name="arrow" />
@@ -54,10 +58,11 @@ export function Finder() {
                 <Bottle product={extra} sizes="80px" />
               </span>
               <span>
-                <span className="muted small">{f.alsoUpcoming}</span>
-                <strong>{extra.character[locale]}</strong>
+                <span className="muted small">{f.also}</span>
+                <strong>{extra.name[locale]}</strong>
                 <span className="muted small">
-                  {extra.color[locale]} · {t.common.comingSoon}
+                  {extra.character[locale]}
+                  {!extra.available && ` · ${t.common.comingSoon}`}
                 </span>
               </span>
             </Link>

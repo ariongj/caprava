@@ -18,7 +18,7 @@ export default async function Contact({ params }: { params: Promise<{ lang: stri
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <div className="container page">
+    <div className="container page" data-calm>
       <SectionTitle as="h1" title={t.contact.title} text={t.contact.lead} />
       <div className="contact-grid">
         <ContactForm />
@@ -39,26 +39,33 @@ export default async function Contact({ params }: { params: Promise<{ lang: stri
               </a>
             </div>
           )}
-          <div>
-            <p className="eyebrow">
-              <Icon name="instagram" /> {t.contact.follow}
-            </p>
-            <p>
-              <a href={site.instagram} target="_blank" rel="noreferrer">
-                Instagram
-              </a>{" "}
-              ·{" "}
-              <a href={site.tiktok} target="_blank" rel="noreferrer">
-                TikTok
-              </a>
-            </p>
-          </div>
-          <div>
-            <p className="eyebrow">
-              <Icon name="pin" /> {t.contact.based}
-            </p>
-            <p>{site.location}</p>
-          </div>
+          {(site.instagram || site.tiktok) && (
+            <div>
+              <p className="eyebrow">
+                <Icon name="instagram" /> {t.contact.follow}
+              </p>
+              <p className="contact-social">
+                {site.instagram && (
+                  <a href={site.instagram} target="_blank" rel="noreferrer">
+                    Instagram
+                  </a>
+                )}
+                {site.tiktok && (
+                  <a href={site.tiktok} target="_blank" rel="noreferrer">
+                    TikTok
+                  </a>
+                )}
+              </p>
+            </div>
+          )}
+          {site.location && (
+            <div>
+              <p className="eyebrow">
+                <Icon name="pin" /> {t.contact.based}
+              </p>
+              <p>{site.location}</p>
+            </div>
+          )}
         </aside>
       </div>
     </div>

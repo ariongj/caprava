@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { labelSvg } from "@/lib/label";
 import { focusedScent, startScentShow, type Scent } from "@/lib/mist";
-import { productCutout, products } from "@/lib/products";
+import { bottleImage, products } from "@/lib/products";
 
-// The order the bottles appear in as you scroll: black, then red, then the rest.
-const ORDER = ["souverian", "pasion", "tittara", "elegance", "freski", "ngrohtesi", "feminitet", "pasterti"];
+// The order the bottles appear in as you scroll.
+const ORDER = ["noir", "rouge", "violette", "bleu", "vert", "ambre", "rose", "blanc"];
 
 export const scents: Scent[] = ORDER.map((slug) => {
   const p = products.find((x) => x.slug === slug)!;
-  return { slug, color: p.hex.glow, image: productCutout(slug) };
+  return { slug, color: p.hex.glow, image: bottleImage(slug, 75, 440), label: labelSvg(p.name.en, 75) };
 });
 
 export function ScentMist() {

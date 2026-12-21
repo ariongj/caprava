@@ -13,7 +13,7 @@ function familiesOf(tier: Tier) {
   return [...families.entries()];
 }
 
-// The full CAPRAVA palette: each tier a column of ingredient-family cards.
+// All the ingredients: each tier a column of ingredient-family cards.
 export function NotesPalette({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <div className="notes-grid">

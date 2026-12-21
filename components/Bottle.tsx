@@ -1,39 +1,40 @@
-import { productCutout, type Product } from "@/lib/products";
+import { site } from "@/lib/config";
+import { labelSvg } from "@/lib/label";
+import { BOTTLE_FRAME, bottleImage, type Product } from "@/lib/products";
 
-// The cut-out bottle, without its studio backdrop. A light streak can sweep
-// across the glass (masked to the bottle's own shape). The 15 ML flacon is
-// shown smaller.
+// A rendered bottle with the brand name lettered on the glass. A streak of
+// light can sweep across it, masked to the bottle's own shape.
 export function Bottle({
   product,
   ml = 75,
   className,
   eager = false,
+  decorative = false,
   sizes = "(max-width: 700px) 45vw, 22vw",
 }: {
-  product: Pick<Product, "slug"> & { name: { en: string } };
+  product: Pick<Product, "slug" | "name">;
   ml?: number;
   className?: string;
   eager?: boolean;
+  decorative?: boolean;
   sizes?: string;
 }) {
-  const src = productCutout(product.slug);
+  const src = bottleImage(product.slug, ml);
   return (
-    <span
-      className={`bottle${ml <= 15 ? " is-small" : ""}${className ? ` ${className}` : ""}`}
-      style={{ "--cut": `url(${src})` } as React.CSSProperties}
-    >
+    <span className={`bottle${className ? ` ${className}` : ""}`} style={{ "--cut": `url(${bottleImage(product.slug, ml, 440)})` } as React.CSSProperties}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
-        srcSet={`${productCutout(product.slug, 360)} 360w, ${src} 720w`}
+        srcSet={`${bottleImage(product.slug, ml, 440)} 440w, ${src} 880w`}
         sizes={sizes}
-        alt={`CAPRAVA ${product.name.en} ${ml} ML`}
-        width={441}
-        height={675}
+        alt={decorative ? "" : `${site.name} ${product.name.en} ${ml} ML`}
+        width={BOTTLE_FRAME.width}
+        height={BOTTLE_FRAME.height}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
         className="bottle-photo"
       />
+      <span className="bottle-label-wrap" dangerouslySetInnerHTML={{ __html: labelSvg(product.name.en, ml) }} />
     </span>
   );
 }

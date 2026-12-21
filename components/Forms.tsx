@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { isStaticExport } from "@/lib/asset";
 import type { Dictionary } from "@/lib/i18n";
+import { site } from "@/lib/config";
 import { openEmail } from "@/lib/mailto";
 import { useI18n } from "./I18nProvider";
 
@@ -19,12 +20,12 @@ async function submitInquiry(kind: string, data: Record<string, string>, t: Dict
     };
     const labels: Record<string, string> = {
       name: t.partners.name, email: t.contact.email, company: t.partners.company, phone: t.partners.phone,
-      country: t.partners.country, type: t.partners.type, product: t.finder.resultEyebrow, message: t.contact.message,
+      country: t.partners.country, type: t.partners.type, product: t.common.fragrance, message: t.contact.message,
     };
     const lines = Object.entries(data)
       .filter(([k, v]) => v && k !== "website" && k !== "locale")
       .map(([k, v]) => (k === "message" ? `\n${v}` : `${labels[k] ?? k}: ${k === "type" ? (t.partners.types as Record<string, { title: string }>)[v]?.title ?? v : v}`));
-    openEmail(subjects[kind] ?? "CAPRAVA", lines);
+    openEmail(subjects[kind] ?? site.name, lines);
     return true;
   }
   try {
