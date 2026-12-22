@@ -4,6 +4,8 @@
 // and the page keeps that fragrance's colour. Between bottles, light spritzes
 // drift in from the edges on scroll. Framework-free.
 
+import type { BurstDetail } from "./burst";
+
 // label is the SVG lettering from lib/label.ts, laid over the image.
 export type Scent = { slug: string; color: string; image: string; label: string };
 
@@ -140,6 +142,37 @@ export function startScentShow(opts: {
     jets.push({ x: origin, angle, until: now + 300, power, color });
   };
 
+  // A blast in every direction: a ring of fast droplets and a thick cloud.
+  const blast = (x: number, y: number, color: string, power: number) => {
+    const k = (small() ? 0.62 : 1) * power;
+    const droplet = mixWhite(color, 0.55);
+    const vapour = mixWhite(color, 0.2);
+    const room = MAX_PARTICLES - particles.length;
+    const drops = Math.min(room, Math.round((small() ? 420 : 900) * power));
+    for (let i = 0; i < drops; i++) {
+      const a = rand(0, Math.PI * 2);
+      const speed = (i % 3 ? rand(4, 30) : rand(26, 46)) * k;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * speed * 1.2, vy: Math.sin(a) * speed,
+        r: rand(0.5, 2.1), grow: 0, a: rand(0.5, 1), fade: rand(0.006, 0.016),
+        drag: rand(0.9, 0.95), fall: rand(0.01, 0.07), swirl: rand(0.02, 0.08), phase: rand(0, 6.3),
+        vapour: false, color: droplet,
+      });
+    }
+    for (let i = 0; i < (small() ? 34 : 60) && particles.length < MAX_PARTICLES; i++) {
+      const a = rand(0, Math.PI * 2);
+      const speed = rand(5, 26) * k;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * speed * 1.25, vy: Math.sin(a) * speed,
+        r: rand(8, 26) * k, grow: rand(1.2, 2.6) * k, a: rand(0.1, 0.24), fade: rand(0.0018, 0.0034),
+        drag: rand(0.9, 0.94), fall: -rand(0.002, 0.01), swirl: rand(0.08, 0.2), phase: rand(0, 6.3),
+        vapour: true, color: vapour,
+      });
+    }
+  };
+
   // Light spritz from just outside a screen edge, used while scrolling.
   const edgeSpritz = (fromLeft: boolean, color: string) => {
     const y = rand(h * 0.2, h * 0.85);
@@ -159,12 +192,7 @@ export function startScentShow(opts: {
   let busy = false;
   let fromLeft = true;
   let nextIndex = 0;
-  const pick = (): Scent => {
-    const f = opts.focus();
-    const focused = f ? scents.find((s) => s.slug === f) : undefined;
-    if (focused) return focused;
-    return scents[nextIndex++ % scents.length];
-  };
+  const pick = (): Scent => scents[nextIndex++ % scents.length];
 
   const timers: number[] = [];
   const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
@@ -178,10 +206,16 @@ export function startScentShow(opts: {
 
   const cameo = () => {
     if (busy) return;
+    // The home page's big scenes do their own spraying.
+    if ([...document.querySelectorAll("[data-scene]")].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top < h * 0.7 && r.bottom > h * 0.3;
+    })) return;
     // Stay out of the way where people are choosing or typing: pages marked
-    // data-calm, and product pages on phones. The page still takes the colour.
+    // data-calm, and product pages, which have their own splash. The page
+    // still takes the colour.
     const focused = opts.focus();
-    if (document.querySelector("[data-calm]") || (small() && focused)) {
+    if (document.querySelector("[data-calm]") || focused) {
       const own = scents.find((s) => s.slug === focused);
       if (own) setTint(own.color);
       return;
@@ -331,7 +365,11 @@ export function startScentShow(opts: {
         ctx.drawImage(spriteFor(p.color), p.x - p.r, p.y - p.r, d, d);
       } else {
         ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+        if (p.r > 0.9) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+          ctx.fill();
+        } else ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
       }
     }
     ctx.globalAlpha = 1;
@@ -349,6 +387,14 @@ export function startScentShow(opts: {
     }
   };
 
+  const onBurst = (e: Event) => {
+    const { x, y, color, power } = (e as CustomEvent<BurstDetail>).detail;
+    blast(x, y, color, power);
+    setTint(color);
+  };
+  const onTint = (e: Event) => setTint((e as CustomEvent<string>).detail);
+  window.addEventListener("scent:burst", onBurst);
+  window.addEventListener("scent:tint", onTint);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", onVisibility);
@@ -360,6 +406,8 @@ export function startScentShow(opts: {
     cancelAnimationFrame(frame);
     timers.forEach(clearTimeout);
     stage.replaceChildren();
+    window.removeEventListener("scent:burst", onBurst);
+    window.removeEventListener("scent:tint", onTint);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", onVisibility);

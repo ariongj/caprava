@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { burstFrom } from "@/lib/burst";
 import { site, sizes } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
 import { fill } from "@/lib/i18n";
+import { getProduct } from "@/lib/products";
 import { useCart } from "./CartProvider";
 import { useI18n } from "./I18nProvider";
 
@@ -32,7 +34,12 @@ export function AddToCart({ slug }: { slug: string }) {
           </button>
         ))}
       </div>
-      <button className="button button-full button-large" onClick={() => add(slug, ml)}>
+      <button className="button button-full button-large" onClick={(e) => {
+        const bottle = document.querySelector(".pdp-size.is-shown");
+        const inView = bottle && bottle.getBoundingClientRect().bottom > 120;
+        burstFrom(inView ? bottle : e.currentTarget, getProduct(slug)?.hex.glow ?? "#d8bf8a", 0.9);
+        add(slug, ml, 1, 420);
+      }}>
         {site.preorder ? t.common.preorder : t.common.addToCart} — {formatPrice(selected.price, locale)}
       </button>
       <p className="muted small">{site.preorder ? t.preorderNotice : t.common.vatIncluded}</p>

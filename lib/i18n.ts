@@ -53,7 +53,13 @@ const en = {
     size: "Size",
     fragrance: "Fragrance",
   },
+  boom: {
+    title: "Break it. See what is inside.",
+    text: "Keep scrolling.",
+    alt: "A perfume bottle bursting into glass, red liquid and petals",
+  },
   home: {
+    pickColour: "Pick a colour",
     quote: "Your scent arrives before you do and stays a little after you leave.",
     quoteAnswer: "Choose it well.",
     heroLine1: "Eight fragrances.",
@@ -392,7 +398,13 @@ const sq: Dictionary = {
     size: "Madhësia",
     fragrance: "Fragranca",
   },
+  boom: {
+    title: "Thyeje. Shiko çfarë ka brenda.",
+    text: "Vazhdo poshtë.",
+    alt: "Një shishe parfumi që shpërthen në qelq, lëng të kuq dhe petale",
+  },
   home: {
+    pickColour: "Zgjidh një ngjyrë",
     quote: "Aroma jote mbërrin para teje dhe qëndron pak edhe pasi ikën.",
     quoteAnswer: "Zgjidhe me kujdes.",
     heroLine1: "Tetë fragranca.",

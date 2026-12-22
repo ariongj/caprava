@@ -2,7 +2,7 @@ import Link from "next/link";
 import { sizes } from "@/lib/config";
 import { formatPrice, href } from "@/lib/format";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import type { Product } from "@/lib/products";
+import { splashImage, type Product } from "@/lib/products";
 import { Bottle } from "./Bottle";
 import { WishButton } from "./WishButton";
 import { ProductName } from "./Wordmark";
@@ -12,7 +12,7 @@ export function ProductCard({ product, locale, t }: { product: Product; locale: 
     <Link
       href={href(locale, `/shop/${product.slug}`)}
       className={`product-card${product.available ? "" : " is-upcoming"}`}
-      style={{ "--accent": product.hex.accent } as React.CSSProperties}
+      style={{ "--accent": product.hex.accent, "--splash": `url(${splashImage(product.slug, 800)})` } as React.CSSProperties}
     >
       <div className="product-card-media bottle-glow">
         <Bottle product={product} className="product-card-bottle" />

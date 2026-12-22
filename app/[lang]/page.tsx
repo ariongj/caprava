@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bottle } from "@/components/Bottle";
+import { Explosion } from "@/components/Explosion";
+import { HeroBurst } from "@/components/HeroBurst";
 import { Icon, type IconName } from "@/components/Icon";
 import { NotesPalette } from "@/components/Notes";
 import { FinderCta, Marquee, Statement, Steps, TrustBar } from "@/components/Sections";
@@ -22,36 +24,20 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
   return (
     <>
-      <section className="hero">
-        <div className="smoke" aria-hidden="true" />
-        <div className="container hero-inner">
-          <blockquote className="hero-quote">
-            <span className="quote-mark" aria-hidden="true">“</span>
-            <p>{t.home.quote}</p>
-            <p className="hero-answer">{t.home.quoteAnswer}</p>
-          </blockquote>
-          <div className="hero-bottles">
-            <Link href={href(lang, `/shop/${featured[1].slug}`)} className="hero-tile hero-tile-back bottle-glow reflect" style={{ "--glow": featured[1].hex.glow } as React.CSSProperties}>
-              <Bottle product={featured[1]} eager className="shine-auto" sizes="(max-width: 860px) 45vw, 20vw" />
-            </Link>
-            <Link href={href(lang, `/shop/${featured[0].slug}`)} className="hero-tile hero-tile-front bottle-glow reflect" style={{ "--glow": featured[0].hex.glow } as React.CSSProperties}>
-              <Bottle product={featured[0]} eager className="shine-auto shine-late" sizes="(max-width: 860px) 50vw, 24vw" />
-            </Link>
-          </div>
-          <div className="hero-claim">
-            <p className="hero-line1">{t.home.heroLine1}</p>
-            <h1 className="hero-line2">{t.home.heroLine2}</h1>
-            <div className="hero-ctas">
-              <Link href={href(lang, "/shop")} className="button">
-                {t.home.heroCta}
-              </Link>
-              <Link href={href(lang, "/finder")} className="button button-ghost">
-                {t.home.heroSecondary}
-              </Link>
-            </div>
-          </div>
+      <HeroBurst>
+        <p className="hero-line1">{t.home.heroLine1}</p>
+        <h1 className="hero-line2">{t.home.heroLine2}</h1>
+        <div className="hero-ctas">
+          <Link href={href(lang, "/shop")} className="button">
+            {t.home.heroCta}
+          </Link>
+          <Link href={href(lang, "/finder")} className="button button-ghost">
+            {t.home.heroSecondary}
+          </Link>
         </div>
-      </section>
+      </HeroBurst>
+
+      <Explosion />
 
       <Marquee locale={lang} />
       <div className="container">

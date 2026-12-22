@@ -11,10 +11,6 @@ import sys
 
 import bpy
 
-out, which = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "all"
-formats = (sys.argv[3] if len(sys.argv) > 3 else "75,15").split(",")
-samples = int(sys.argv[4]) if len(sys.argv) > 4 else 160
-scale = int(sys.argv[5]) if len(sys.argv) > 5 else 100
 
 # colour of the juice, how fast it absorbs light, strength of the light behind it
 JUICES = {
@@ -29,7 +25,7 @@ JUICES = {
 }
 
 
-def reset():
+def reset(samples=160, scale=100):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.engine = "CYCLES"
@@ -234,35 +230,41 @@ def studio(strength, width=3.0):
     card("back", width, 3.35, (0, 1.9, 1.74), (math.radians(90), 0, 0), (1, 1, 1), strength, vertical=True)
 
 
-if "scene" in formats:
-    s = reset()
-    s.render.film_transparent = False
-    s.cycles.max_bounces = 28
-    s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.004, 0.005, 1)
-    m = metals()
-    row = ["vert", "bleu", "ambre", "noir", "violette", "rouge", "rose", "blanc"]
-    for i, slug in enumerate(row):
-        t = i - 3.5
-        bottle(slug, 75, m, t * 2.32, abs(t) ** 1.6 * 0.42)
-    floor = material("floor", principled(Base_Color=(0.006, 0.006, 0.007, 1), Roughness=0.16))
-    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -0.004))
-    bpy.context.object.data.materials.append(floor)
-    card("back", 26, 4.2, (0, 6.6, 1.5), (math.radians(90), 0, 0), (1, 0.93, 0.85), 1.5, vertical=True)
-    card("left", 2.0, 6, (-12, -3, 3), (math.radians(90), 0, math.radians(-60)), (1, 0.95, 0.88), 8)
-    card("right", 2.0, 6, (12, -3, 3), (math.radians(90), 0, math.radians(60)), (0.9, 0.95, 1), 7)
-    card("top", 18, 2.4, (0, -0.5, 8), (math.radians(180), 0, 0), (1, 1, 1), 4)
-    camera((0, -21, 2.9), (0, 0, 1.35), 40, (2200, 900))
-    s.render.filepath = f"{out}/collection.png"
-    bpy.ops.render.render(write_still=True)
-    formats = [f for f in formats if f != "scene"]
+if __name__ == "__main__":
+    out, which = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "all"
+    formats = (sys.argv[3] if len(sys.argv) > 3 else "75,15").split(",")
+    samples = int(sys.argv[4]) if len(sys.argv) > 4 else 160
+    scale = int(sys.argv[5]) if len(sys.argv) > 5 else 100
 
-for slug in JUICES if which == "all" else which.split(","):
-    for ml in map(int, formats):
-        s = reset()
-        bottle(slug, ml, metals())
-        studio(JUICES[slug][2], 3.0 if ml > 15 else 1.6)
-        # Same frame for both sizes, so 15 ML really looks smaller next to 75 ML.
-        camera((0, -15.5, 2.0), (0, 0, 1.70), 154, (880, 1348))
-        s.render.filepath = f"{out}/{slug}-{ml}.png"
+    if "scene" in formats:
+        s = reset(samples, scale)
+        s.render.film_transparent = False
+        s.cycles.max_bounces = 28
+        s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.004, 0.005, 1)
+        m = metals()
+        row = ["vert", "bleu", "ambre", "noir", "violette", "rouge", "rose", "blanc"]
+        for i, slug in enumerate(row):
+            t = i - 3.5
+            bottle(slug, 75, m, t * 2.32, abs(t) ** 1.6 * 0.42)
+        floor = material("floor", principled(Base_Color=(0.006, 0.006, 0.007, 1), Roughness=0.16))
+        bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -0.004))
+        bpy.context.object.data.materials.append(floor)
+        card("back", 26, 4.2, (0, 6.6, 1.5), (math.radians(90), 0, 0), (1, 0.93, 0.85), 1.5, vertical=True)
+        card("left", 2.0, 6, (-12, -3, 3), (math.radians(90), 0, math.radians(-60)), (1, 0.95, 0.88), 8)
+        card("right", 2.0, 6, (12, -3, 3), (math.radians(90), 0, math.radians(60)), (0.9, 0.95, 1), 7)
+        card("top", 18, 2.4, (0, -0.5, 8), (math.radians(180), 0, 0), (1, 1, 1), 4)
+        camera((0, -21, 2.9), (0, 0, 1.35), 40, (2200, 900))
+        s.render.filepath = f"{out}/collection.png"
         bpy.ops.render.render(write_still=True)
-        print("done", slug, ml, flush=True)
+        formats = [f for f in formats if f != "scene"]
+
+    for slug in JUICES if which == "all" else which.split(","):
+        for ml in map(int, formats):
+            s = reset(samples, scale)
+            bottle(slug, ml, metals())
+            studio(JUICES[slug][2], 3.0 if ml > 15 else 1.6)
+            # Same frame for both sizes, so 15 ML really looks smaller next to 75 ML.
+            camera((0, -15.5, 2.0), (0, 0, 1.70), 154, (880, 1348))
+            s.render.filepath = f"{out}/{slug}-{ml}.png"
+            bpy.ops.render.render(write_still=True)
+            print("done", slug, ml, flush=True)

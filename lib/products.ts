@@ -202,6 +202,11 @@ export function bottleImage(slug: string, ml = 75, width: 880 | 440 = 880): stri
   return asset(`/bottles/${slug}-${ml <= 15 ? 15 : 75}${width === 440 ? "-440" : ""}.webp`);
 }
 
+// A burst of the fragrance's perfume (scripts/bottles/explode.py).
+export function splashImage(slug: string, width: 1600 | 800): string {
+  return asset(`/splash/${slug}-${width}.webp`);
+}
+
 export function getProduct(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);
 }

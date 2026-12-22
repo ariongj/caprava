@@ -12,7 +12,8 @@ type CartContextValue = {
   subtotal: number;
   open: boolean;
   setOpen: (open: boolean) => void;
-  add: (slug: string, ml: number, qty?: number) => void;
+  // openAfter leaves time (ms) for the burst before the bag slides in.
+  add: (slug: string, ml: number, qty?: number, openAfter?: number) => void;
   setQty: (slug: string, ml: number, qty: number) => void;
   remove: (slug: string, ml: number) => void;
   clear: () => void;
@@ -57,7 +58,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [lines, ready]);
 
-  const add = useCallback((slug: string, ml: number, qty = 1) => {
+  const add = useCallback((slug: string, ml: number, qty = 1, openAfter = 0) => {
     setLines((prev) => {
       const existing = prev.find((l) => l.slug === slug && l.ml === ml);
       if (existing) {
@@ -65,7 +66,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { slug, ml, qty: Math.min(maxQtyPerLine, qty) }];
     });
-    setOpen(true);
+    if (openAfter) window.setTimeout(() => setOpen(true), openAfter);
+    else setOpen(true);
   }, []);
 
   const setQty = useCallback((slug: string, ml: number, qty: number) => {

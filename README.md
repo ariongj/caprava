@@ -19,11 +19,11 @@ Next.js 15 and TypeScript, English (`/en`) and Albanian (`/sq`).
 | Fonts | `app/[lang]/layout.tsx` |
 | A drawn logo instead of the lettering | `Logo` in `components/Wordmark.tsx` |
 
-If you rename or remove a fragrance, also update the pairs at the top of `components/Finder.tsx` and the order in `components/ScentMist.tsx`.
+If you rename or remove a fragrance, also update the pairs at the top of `components/Finder.tsx` and the order in `components/ScentMist.tsx` and `components/HeroBurst.tsx`. The two bottles in the explosion are set at the top of `components/Explosion.tsx`.
 
 ## What is in it
 
-- **Home:** hero, two featured fragrances, the full collection, ingredients, sizes and how a fragrance is made. As visitors scroll, a bottle glides in, sprays, and the page takes on its colour. This switches off for visitors who prefer reduced motion.
+- **Home:** opens on a bottle standing in a splash of its own perfume; choosing a colour blasts it into the next fragrance. Scrolling then plays the explosion: a bottle shatters, turns in the air and closes again as another fragrance. Below that come two featured fragrances, the full collection, ingredients, sizes and how a fragrance is made, with a bottle that glides in and sprays now and then. All of this movement switches off for visitors who prefer reduced motion.
 - **Shop and product pages:** filter for her/him, size choice that changes the picture and price, notes pyramid, how to wear, delivery, related products. Upcoming fragrances show a "notify me" form.
 - **Search, wishlist, three-question fragrance finder, FAQ.**
 - **Bag and checkout:** free-shipping progress, shipping cost per country, cash on delivery, and card payment through Stripe once a key is set. The server recalculates every price.
@@ -58,6 +58,8 @@ Set up email or the webhook before opening. Until then orders are only written t
 ## The bottles
 
 The bottles are original 3D models, not photographs. `scripts/bottles/render.py` builds and renders them with Blender; the commands are at the top of the file. To add a fragrance, add a colour there, render it, run `scripts/bottles/export.py`, and add the fragrance to `lib/products.ts` with the same name.
+
+The splashes and the explosion come from `scripts/bottles/explode.py` (also described at the top of the file). A new fragrance needs its own splash; changing the two bottles in the explosion means rendering its frames again, which takes about an hour on an ordinary computer.
 
 The glass is rendered blank and the lettering is drawn on top by `lib/label.ts`, so a new brand name needs no new renders.
 
