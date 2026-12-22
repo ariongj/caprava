@@ -9,3 +9,4 @@ next-env.d.ts
 npm-debug.log*
 out
 .export-stash
+__pycache__
