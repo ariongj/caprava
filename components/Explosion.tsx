@@ -15,8 +15,9 @@ const TO = "violette";
 const FRAMES = 51;
 const WIDE = { dir: "wide", w: 1440, h: 900 };
 const TALL = { dir: "tall", w: 560, h: 900 };
-// Where the bottle stands in a closed frame, in frame pixels from its centre.
-const LABEL = { width: 0, top: 0 };
+// The closed bottle's lettering, in frame pixels: its width, and its top edge
+// measured from the middle of the frame.
+const LABEL = { width: 483, top: -378 };
 
 const src = (dir: string, i: number) => asset(`/explosion/${dir}/${String(i).padStart(2, "0")}.webp`);
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -28,6 +29,7 @@ export function Explosion() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
+  const light = useRef<HTMLSpanElement>(null);
   const from = getProduct(FROM)!;
   const to = getProduct(TO)!;
 
@@ -124,7 +126,11 @@ export function Explosion() {
         ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
         shown = i;
       }
-      el.style.setProperty("--flash", String(clamp(1 - Math.abs(time - 0.05) / 0.05)));
+      const flash = clamp(1 - Math.abs(time - 0.05) / 0.05).toFixed(2);
+      if (light.current && light.current.style.opacity !== flash) {
+        light.current.style.opacity = flash;
+        light.current.style.visibility = Number(flash) ? "visible" : "hidden";
+      }
       labels.current?.setAttribute("data-show", time <= 0.5 / (FRAMES - 1) ? "from" : time >= 1 - 0.5 / (FRAMES - 1) ? "to" : "");
       captions.forEach((c) => {
         const a = Number(c.dataset.from);
@@ -184,7 +190,7 @@ export function Explosion() {
           <span className="is-from" dangerouslySetInnerHTML={{ __html: labelSvg(from.name.en, 75) }} />
           <span className="is-to" dangerouslySetInnerHTML={{ __html: labelSvg(to.name.en, 75) }} />
         </div>
-        <span className="boom-flash" aria-hidden="true" />
+        <span ref={light} className="boom-flash" aria-hidden="true" />
         <div className="container boom-captions">
           {beats.map((b, i) => (
             <div key={b.eyebrow} className={`boom-caption${i % 2 ? " is-right" : ""}`} data-from={b.from} data-to={b.to} style={{ "--accent": b.color } as React.CSSProperties}>

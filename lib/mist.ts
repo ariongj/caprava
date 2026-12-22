@@ -341,6 +341,13 @@ export function startScentShow(opts: {
     }
     energy *= 0.96;
 
+    // Nothing in the air: hide the layer, which saves blending it every frame.
+    if (!particles.length) {
+      canvas.style.visibility = "hidden";
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    canvas.style.visibility = "visible";
     ctx.clearRect(0, 0, w, h);
     const t = now / 1000;
     for (let i = particles.length - 1; i >= 0; i--) {

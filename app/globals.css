@@ -3609,7 +3609,7 @@ main > .container:last-child > .section:last-child {
   outline-color: var(--text);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .burst-hero {
     min-height: 600px;
     max-height: 940px;
@@ -3895,8 +3895,8 @@ main > .container:last-child > .section:last-child {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: calc(var(--flash, 0) * 0.55);
-  background: radial-gradient(46% 60% at 50% 52%, #fff2dc, transparent 70%);
+  opacity: 0;
+  background: radial-gradient(46% 60% at 50% 52%, rgba(255, 242, 220, 0.55), transparent 70%);
   mix-blend-mode: screen;
 }
 
@@ -3904,6 +3904,7 @@ main > .container:last-child > .section:last-child {
   position: absolute;
   inset: 0;
   display: block;
+  max-width: 1720px;
   padding-block: 0;
 }
 
@@ -3911,7 +3912,7 @@ main > .container:last-child > .section:last-child {
   position: absolute;
   left: var(--gutter);
   bottom: 14svh;
-  width: min(30vw, 400px);
+  width: min(25vw, 400px);
   opacity: 0;
   visibility: hidden;
   transform: translateY(36px);
@@ -3937,6 +3938,15 @@ main > .container:last-child > .section:last-child {
   text-shadow: none;
 }
 
+/* A soft shadow behind the words, so glass and liquid can pass under them. */
+.boom.is-live .boom-caption::before {
+  content: "";
+  position: absolute;
+  inset: -70px -90px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(5, 5, 5, 0.82), rgba(5, 5, 5, 0.6) 45%, transparent);
+}
+
 @media (max-width: 760px) {
   .boom.is-live {
     height: 440svh;
@@ -3949,6 +3959,10 @@ main > .container:last-child > .section:last-child {
     top: auto;
     bottom: 7svh;
     width: auto;
+  }
+
+  .boom.is-live .boom-caption::before {
+    content: none;
   }
 
   .boom.is-live .boom-pin::after {
@@ -4035,7 +4049,7 @@ main > .container:last-child > .section:last-child {
 }
 
 /* Keeps the text in the lower corners readable over a splash. */
-@media (min-width: 761px) {
+@media (min-width: 901px) {
   .burst-hero::after {
     content: "";
     position: absolute;
