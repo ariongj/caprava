@@ -215,11 +215,20 @@ export function startScentShow(opts: {
   };
 
   // The home page's big scenes do their own spraying.
-  const inScene = () =>
-    [...document.querySelectorAll("[data-scene]")].some((el) => {
-      const r = el.getBoundingClientRect();
-      return r.top < h * 0.7 && r.bottom > h * 0.3;
-    });
+  // Measured a few times a second at most, not on every scroll event.
+  let sceneAt = -1e9;
+  let sceneOn = false;
+  const inScene = () => {
+    const now = performance.now();
+    if (now - sceneAt > 150) {
+      sceneAt = now;
+      sceneOn = [...document.querySelectorAll("[data-scene]")].some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < h * 0.7 && r.bottom > h * 0.3;
+      });
+    }
+    return sceneOn;
+  };
 
   const cameo = () => {
     if (busy) return;

@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
   return {
-    metadataBase: new URL(site.url),
+    // Asset paths already carry the base path, so only the origin is needed.
+    metadataBase: new URL(new URL(site.url).origin),
     title: { default: t.meta.title, template: `%s · ${site.name}` },
     description: t.meta.description,
     alternates: { canonical: `/${lang}`, languages: { sq: "/sq", en: "/en" } },

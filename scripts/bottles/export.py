@@ -5,6 +5,7 @@
 import glob
 import os
 import sys
+from multiprocessing import Pool
 
 from PIL import Image
 
@@ -26,12 +27,17 @@ for path in sorted(glob.glob(f"{src}/splash-*.png")):
         im.resize((w, round(w * im.height / im.width)), Image.LANCZOS).save(f"{root}/splash/{slug}-{w}.webp", quality=80, alpha_quality=80, method=int(os.environ.get("WEBP_METHOD", 6)))
 
 # The scroll scene: numbered without gaps, for wide screens and for phones.
-for i, path in enumerate(sorted(glob.glob(f"{src}/f[0-9][0-9][0-9].png"))):
+def scroll_frame(job):
+    i, path = job
     im = Image.open(path).convert("RGBA")
     for name, w in (("wide", 1440), ("tall", 560)):
         os.makedirs(f"{root}/explosion/{name}", exist_ok=True)
         left = (im.width - w) // 2
-        im.crop((left, 0, left + w, im.height)).save(f"{root}/explosion/{name}/{i:02d}.webp", quality=68, alpha_quality=70, method=int(os.environ.get("WEBP_METHOD", 6)))
+        im.crop((left, 0, left + w, im.height)).save(f"{root}/explosion/{name}/{i:02d}.webp", quality=45, alpha_quality=40, method=int(os.environ.get("WEBP_METHOD", 6)))
+
+
+with Pool() as pool:
+    pool.map(scroll_frame, enumerate(sorted(glob.glob(f"{src}/f[0-9][0-9][0-9].png"))))
 
 scene = f"{src}/collection.png"
 if os.path.exists(scene):

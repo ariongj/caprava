@@ -202,10 +202,23 @@ export function Explosion() {
       } else tint = "";
       if (at !== p) wake();
     };
+    // Only listens to the scroll while the scene is on or near the screen.
+    let near = false;
+    const onScroll = () => {
+      if (near) wake();
+    };
     const wake = () => {
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
+    const close = new IntersectionObserver(
+      ([e]) => {
+        near = e.isIntersecting;
+        wake();
+      },
+      { rootMargin: "60% 0px" },
+    );
+    close.observe(el);
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) load(2);
@@ -216,15 +229,16 @@ export function Explosion() {
     resize();
     // A first helping once the opening screen has loaded.
     const early = window.setTimeout(() => !slow && load(1), 2500);
-    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", resize);
     return () => {
       io.disconnect();
+      close.disconnect();
       clearTimeout(early);
       cancelAnimationFrame(raf);
       drop();
       el.classList.remove("is-live");
-      window.removeEventListener("scroll", wake);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
     };
   }, [from, to]);

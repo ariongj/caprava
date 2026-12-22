@@ -17,7 +17,18 @@ const repoPath = () => {
     return "";
   }
 };
+// The public address, for link previews: the owner's GitHub Pages site unless
+// NEXT_PUBLIC_SITE_URL says otherwise.
+const pagesUrl = () => {
+  try {
+    const url = execSync("git remote get-url origin", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    return `https://${url.split(/[/:]/).at(-2).toLowerCase()}.github.io`;
+  } catch {
+    return "";
+  }
+};
 const basePath = process.argv[2] ?? repoPath();
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (pagesUrl() && pagesUrl() + basePath);
 const brand = fs.readFileSync(path.join(root, "lib/config.ts"), "utf8").match(/name: "([^"]*)"/)?.[1] ?? "";
 const stash = path.join(root, ".export-stash");
 // .next is set aside too: the export would otherwise overwrite the normal build.
@@ -37,7 +48,7 @@ try {
   execSync("npx next build", {
     cwd: root,
     stdio: "inherit",
-    env: { ...process.env, STATIC_EXPORT: "1", NEXT_PUBLIC_STATIC_EXPORT: "1", NEXT_PUBLIC_BASE_PATH: basePath, NEXT_DIST_DIR: "out" },
+    env: { ...process.env, STATIC_EXPORT: "1", NEXT_PUBLIC_STATIC_EXPORT: "1", NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_SITE_URL: siteUrl, NEXT_DIST_DIR: "out" },
   });
 } finally {
   fs.rmSync(path.join(root, ".next"), { recursive: true, force: true });
