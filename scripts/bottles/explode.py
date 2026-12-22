@@ -1,6 +1,6 @@
 """Renders the explosion on the home page with Blender (Cycles).
 
-    .blender/bin/python scripts/bottles/explode.py OUT_DIR frames 0-59 [samples] [scale%]
+    .blender/bin/python scripts/bottles/explode.py OUT_DIR frames 0-118[/step] [samples] [scale%]
     .blender/bin/python scripts/bottles/explode.py OUT_DIR splash noir,rouge|all [samples] [scale%]
 
 Needs scikit-image next to bpy. "frames" is the scroll scene: the FROM bottle bursts into glass, liquid and
@@ -21,7 +21,7 @@ from skimage.measure import marching_cubes
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R  # noqa: E402
 
-FRAMES = 60
+FRAMES = 119
 FROM, TO = "rouge", "violette"
 W, D, H = 1.98, 0.92, 2.52  # the 75 ML glass, as in render.py
 WALL, FOOT, CORNER = 0.12, 0.27, 0.20
@@ -311,7 +311,7 @@ def lights(strength):
     R.card("back", 7.5, 5.6, (0, 4.2, 1.5), (r(90), 0, 0), (1, 1, 1), strength, vertical=True)
 
 
-def frames(out, first, last, samples, scale):
+def frames(out, first, last, step, samples, scale):
     s = R.reset(samples, scale)
     s.cycles.max_bounces, s.cycles.transmission_bounces = 14, 12
     s.cycles.adaptive_threshold = 0.04
@@ -343,7 +343,7 @@ def frames(out, first, last, samples, scale):
     strength = next(n for n in back.node_tree.nodes if n.type == "MATH").inputs[1]
     R.camera((0, -13.0, 1.9), (0, 0, 1.66), 66, (1440, 900))
     vol = next(n for n in juice.node_tree.nodes if n.type == "VOLUME_ABSORPTION")
-    for f in range(first, last + 1):
+    for f in range(first, last + 1, step):
         t = f / (FRAMES - 1)
         e = spread(t)
         # The liquid and petals change colour while everything hangs in the air.
@@ -376,7 +376,7 @@ def frames(out, first, last, samples, scale):
             ob.matrix_world = spinz @ Matrix.Translation(CENTRE + way * e) @ Euler([a * e + turn * .4 for a in spin]).to_matrix().to_4x4() @ Matrix.Scale(max(grow, 1e-4), 4)
         liquid.ob.hide_render = shut
         liquid.pose(e, turn)
-        s.render.filepath = f"{out}/f{f:02d}.png"
+        s.render.filepath = f"{out}/f{f:03d}.png"
         bpy.ops.render.render(write_still=True)
         print("frame", f, round(e, 3), flush=True)
 
@@ -401,7 +401,8 @@ if __name__ == "__main__":
     scale = int(sys.argv[5]) if len(sys.argv) > 5 else 100
     VOXEL = 0.022 if scale > 60 else 0.03
     if what == "frames":
+        which, _, step = which.partition("/")
         a, _, b = which.partition("-")
-        frames(out, int(a), int(b or a), samples, scale)
+        frames(out, int(a), int(b or a), int(step or 1), samples, scale)
     else:
         splash(out, list(R.JUICES) if which == "all" else which.split(","), samples, scale)

@@ -23,7 +23,10 @@ export function ScentMist() {
   }, []);
   return (
     <>
-      <div ref={tint} className="scent-tint" aria-hidden="true" />
+      <div ref={tint} className="scent-tint" aria-hidden="true">
+        <span />
+        <span />
+      </div>
       <canvas ref={canvas} className="scent-mist" aria-hidden="true" />
       <div ref={stage} className="scent-stage" aria-hidden="true" />
     </>

@@ -90,7 +90,8 @@ export function startScentShow(opts: {
   let w = 0;
   let h = 0;
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Mist is soft: more pixels than this cost time and show nothing.
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1 : 1.25);
     w = window.innerWidth;
     h = window.innerHeight;
     canvas.width = Math.round(w * dpr);
@@ -140,6 +141,7 @@ export function startScentShow(opts: {
   const jets: { x: () => { x: number; y: number }; angle: number; until: number; power: number; color: string }[] = [];
   const press = (origin: () => { x: number; y: number }, angle: number, power: number, color: string, now: number) => {
     jets.push({ x: origin, angle, until: now + 300, power, color });
+    kick();
   };
 
   // A blast in every direction: a ring of fast droplets and a thick cloud.
@@ -160,7 +162,7 @@ export function startScentShow(opts: {
         vapour: false, color: droplet,
       });
     }
-    for (let i = 0; i < (small() ? 34 : 60) && particles.length < MAX_PARTICLES; i++) {
+    for (let i = 0; i < (small() ? 22 : 50) && particles.length < MAX_PARTICLES; i++) {
       const a = rand(0, Math.PI * 2);
       const speed = rand(5, 26) * k;
       particles.push({
@@ -171,6 +173,7 @@ export function startScentShow(opts: {
         vapour: true, color: vapour,
       });
     }
+    kick();
   };
 
   // Light spritz from just outside a screen edge, used while scrolling.
@@ -184,8 +187,15 @@ export function startScentShow(opts: {
   // ---- background colour ----
   let currentColor = "";
   const setTint = (color: string) => {
+    if (color === currentColor) return;
     currentColor = color;
-    tint.style.setProperty("--scent-tint", color);
+    tint.dataset.color = color;
+    // Two still layers that cross-fade: far cheaper than repainting one.
+    const [a, b] = [...tint.children] as HTMLElement[];
+    const [back, front] = a.classList.contains("is-on") ? [b, a] : [a, b];
+    back.style.setProperty("--scent-tint", color);
+    back.classList.add("is-on");
+    front.classList.remove("is-on");
   };
 
   // ---- the bottle that comes in, sprays and leaves ----
@@ -204,13 +214,16 @@ export function startScentShow(opts: {
     return img;
   };
 
-  const cameo = () => {
-    if (busy) return;
-    // The home page's big scenes do their own spraying.
-    if ([...document.querySelectorAll("[data-scene]")].some((el) => {
+  // The home page's big scenes do their own spraying.
+  const inScene = () =>
+    [...document.querySelectorAll("[data-scene]")].some((el) => {
       const r = el.getBoundingClientRect();
       return r.top < h * 0.7 && r.bottom > h * 0.3;
-    })) return;
+    });
+
+  const cameo = () => {
+    if (busy) return;
+    if (inScene()) return;
     // Stay out of the way where people are choosing or typing: pages marked
     // data-calm, and product pages, which have their own splash. The page
     // still takes the colour.
@@ -307,8 +320,10 @@ export function startScentShow(opts: {
     const y = window.scrollY;
     const d = Math.abs(y - lastScroll);
     lastScroll = y;
-    energy += d;
     travel += d;
+    if (inScene()) return;
+    energy += d;
+    kick();
     if (travel > h * 0.85 && !busy) {
       travel = 0;
       cameo();
@@ -319,7 +334,14 @@ export function startScentShow(opts: {
   let frame = 0;
   let running = true;
   let last = performance.now();
+  // The loop only runs while there is something in the air.
+  const kick = () => {
+    if (frame || !running) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  };
   const tick = (now: number) => {
+    frame = 0;
     if (!running) return;
     const dt = Math.min(3, (now - last) / 16.67);
     last = now;
@@ -341,10 +363,9 @@ export function startScentShow(opts: {
     }
     energy *= 0.96;
 
-    // Nothing in the air: hide the layer, which saves blending it every frame.
     if (!particles.length) {
       canvas.style.visibility = "hidden";
-      frame = requestAnimationFrame(tick);
+      if (jets.length || energy > 5) frame = requestAnimationFrame(tick);
       return;
     }
     canvas.style.visibility = "visible";
@@ -363,7 +384,9 @@ export function startScentShow(opts: {
       }
       p.a -= p.fade * dt;
       if (p.a <= 0 || p.x < -400 || p.x > w + 400 || p.y < -400 || p.y > h + 400) {
-        particles.splice(i, 1);
+        // Order does not matter, so the last one takes its place.
+        const end = particles.pop()!;
+        if (i < particles.length) particles[i] = end;
         continue;
       }
       ctx.globalAlpha = p.a;
@@ -387,10 +410,10 @@ export function startScentShow(opts: {
     if (document.hidden) {
       running = false;
       cancelAnimationFrame(frame);
+      frame = 0;
     } else if (!running) {
       running = true;
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+      kick();
     }
   };
 
@@ -405,7 +428,6 @@ export function startScentShow(opts: {
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", onVisibility);
-  frame = requestAnimationFrame(tick);
   later(cameo, 1000);
 
   return () => {

@@ -12,6 +12,8 @@ import { useI18n } from "./I18nProvider";
 const ORDER = ["rouge", "violette", "bleu", "ambre", "noir", "rose", "vert", "blanc"];
 const items = ORDER.map((slug) => products.find((p) => p.slug === slug)!);
 const EVERY = 5200;
+const SPLASH_SIZES = "(max-width: 700px) 170vw, 110vw";
+const splashSet = (slug: string) => `${splashImage(slug, 800)} 800w, ${splashImage(slug, 1600)} 1600w`;
 
 // The opening screen: a bottle in the middle of its own splash. Choosing a
 // colour sets off a blast and the next fragrance comes out of it.
@@ -42,12 +44,41 @@ export function HeroBurst({ children }: { children: React.ReactNode }) {
       const r = root.current?.getBoundingClientRect();
       if (!document.hidden && r && r.bottom > window.innerHeight * 0.6) show((now + 1) % items.length, 0.8);
     }, EVERY);
-    // Have the next splash ready before it is needed.
-    const next = items[(now + 1) % items.length];
-    const img = new Image();
-    img.src = splashImage(next.slug, window.innerWidth < 700 ? 800 : 1600);
     return () => clearInterval(timer);
   }, [auto, now, show]);
+
+  // The layer that was blown away is taken out once it has faded.
+  useEffect(() => {
+    if (before === null) return;
+    const timer = window.setTimeout(() => setBefore(null), 700);
+    return () => clearTimeout(timer);
+  }, [before, now]);
+
+  // Every splash is fetched and unpacked ahead of time, one after another, so
+  // a tap never has to wait for its picture. Movement stops out of view.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let live = true;
+    const warm: HTMLImageElement[] = [];
+    const timer = window.setTimeout(async () => {
+      for (const p of items) {
+        if (!live) return;
+        const img = new Image();
+        img.sizes = SPLASH_SIZES;
+        img.srcset = splashSet(p.slug);
+        warm.push(img);
+        await img.decode().catch(() => {});
+      }
+    }, 900);
+    const io = new IntersectionObserver(([e]) => el.classList.toggle("is-away", !e.isIntersecting));
+    io.observe(el);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      io.disconnect();
+    };
+  }, []);
 
   // The first blast, once the page has settled.
   useEffect(() => {
@@ -97,7 +128,7 @@ export function HeroBurst({ children }: { children: React.ReactNode }) {
                 {name}
               </span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="burst-splash" src={splashImage(p.slug, 1600)} srcSet={`${splashImage(p.slug, 800)} 800w, ${splashImage(p.slug, 1600)} 1600w`} sizes="(max-width: 700px) 170vw, 110vw" alt="" width={1600} height={1156} decoding="async" fetchPriority={i === 0 ? "high" : "auto"} />
+              <img className="burst-splash" src={splashImage(p.slug, 1600)} srcSet={splashSet(p.slug)} sizes={SPLASH_SIZES} alt="" width={1600} height={1156} decoding="async" fetchPriority={i === 0 ? "high" : "auto"} />
               <div className="burst-bottle" ref={i === now ? bottle : undefined}>
                 <Link href={href(locale, `/shop/${p.slug}`)} tabIndex={i === now ? 0 : -1}>
                   <Bottle product={p} eager className="shine-auto" sizes="(max-width: 700px) 56vw, 28vw" />

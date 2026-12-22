@@ -59,7 +59,7 @@ Set up email or the webhook before opening. Until then orders are only written t
 
 The bottles are original 3D models, not photographs. `scripts/bottles/render.py` builds and renders them with Blender; the commands are at the top of the file. To add a fragrance, add a colour there, render it, run `scripts/bottles/export.py`, and add the fragrance to `lib/products.ts` with the same name.
 
-The splashes and the explosion come from `scripts/bottles/explode.py` (also described at the top of the file). A new fragrance needs its own splash; changing the two bottles in the explosion means rendering its frames again, which takes about an hour on an ordinary computer.
+The splashes and the explosion come from `scripts/bottles/explode.py` (also described at the top of the file). A new fragrance needs its own splash; changing the two bottles in the explosion means rendering its 99 frames again, which takes an hour or two on an ordinary computer.
 
 The glass is rendered blank and the lettering is drawn on top by `lib/label.ts`, so a new brand name needs no new renders.
 
