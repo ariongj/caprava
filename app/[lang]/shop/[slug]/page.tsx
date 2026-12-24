@@ -4,18 +4,19 @@ import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/AddToCart";
 import { PdpBottle } from "@/components/PdpBottle";
 import { EmailCapture } from "@/components/Forms";
-import { NotesPyramid } from "@/components/Notes";
+import { KeyNotes } from "@/components/Notes";
 import { ProductCard } from "@/components/ProductCard";
-import { Divider } from "@/components/Sparkle";
+import { ScentStage } from "@/components/ScentStage";
 import { Icon } from "@/components/Icon";
 import { TrustBar } from "@/components/Sections";
+import { SectionTitle } from "@/components/Sparkle";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { WishButton } from "@/components/WishButton";
 import { ProductName } from "@/components/Wordmark";
 import { site, sizes } from "@/lib/config";
 import { href } from "@/lib/format";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
-import { getProduct, notes, products } from "@/lib/products";
+import { getProduct, products, splashImage } from "@/lib/products";
 
 export function generateStaticParams() {
   return locales.flatMap((lang) => products.map((p) => ({ lang, slug: p.slug })));
@@ -63,8 +64,10 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
     : null;
 
   return (
-    <div className="container page" data-mist-slug={product.slug} style={{ "--accent": product.hex.accent, "--glow": product.hex.glow } as React.CSSProperties}>
+    <div className="pdp-page" data-mist-slug={product.slug} style={{ "--accent": product.hex.accent, "--glow": product.hex.glow } as React.CSSProperties}>
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
+      <div className="pdp-top">
+      <div className="container">
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href={href(lang, "/shop")}>{t.nav.shop}</Link>
         <span aria-hidden="true">/</span>
@@ -75,7 +78,6 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
 
       <div className="pdp">
         <div className="pdp-media">
-          <div className="pdp-glow" aria-hidden="true" />
           <PdpBottle slug={product.slug} />
         </div>
         <div className="pdp-info">
@@ -86,8 +88,8 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
             <ProductName name={name} />
           </h1>
           <p className="pdp-character">{product.character[lang]}</p>
-          <p className="pdp-tagline">{product.tagline[lang]}</p>
           <p className="pdp-description">{product.description[lang]}</p>
+          <KeyNotes product={product} locale={lang} t={t} />
 
           {product.available ? (
             <AddToCart slug={product.slug} />
@@ -101,34 +103,7 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
 
           <WishButton slug={product.slug} withLabel className="pdp-wish" />
 
-          <dl className="pdp-facts">
-            <div>
-              <dt>
-                <Icon name="sparkle" /> {t.product.character}
-              </dt>
-              <dd>{product.character[lang]}</dd>
-            </div>
-            <div>
-              <dt>
-                <Icon name="drop" /> {t.product.color}
-              </dt>
-              <dd>{product.color[lang]}</dd>
-            </div>
-          </dl>
-
           <div className="accordion">
-            {product.notes.top.length > 0 && (
-              <details open>
-                <summary>
-                  <Icon name="leaf" /> {t.product.notesShort}
-                </summary>
-                <ul className="note-chips">
-                  {[...product.notes.top, ...product.notes.middle, ...product.notes.base].map((k) => (
-                    <li key={k}>{notes[k].name[lang]}</li>
-                  ))}
-                </ul>
-              </details>
-            )}
             <details>
               <summary>
                 <Icon name="spray" /> {t.product.howTo}
@@ -153,34 +128,36 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
         </div>
       </div>
 
-      {product.available && (
-        <>
-          <div className="section">
-            <TrustBar t={t} />
-          </div>
-          <StickyBuyBar slug={product.slug} name={name} />
-        </>
-      )}
+      </div>
+      </div>
 
-      {product.notes.top.length > 0 && (
-        <section className="section">
-          <Divider />
-          <h2 className="group-title">{t.product.notes}</h2>
-          <NotesPyramid product={product} locale={lang} t={t} />
-        </section>
-      )}
+      {product.available && <StickyBuyBar slug={product.slug} name={name} />}
+
+      <section className="section container">
+        <SectionTitle title={t.product.notes} />
+        <ScentStage slugs={[product.slug]} />
+      </section>
+
+      <section className="tagline">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={splashImage(product.slug, 1600)} srcSet={`${splashImage(product.slug, 800)} 800w, ${splashImage(product.slug, 1600)} 1600w`} sizes="100vw" alt="" width={1600} height={1156} loading="lazy" decoding="async" />
+        <p className="container">{product.tagline[lang]}</p>
+      </section>
 
       {related.length > 0 && (
-        <section className="section">
-          <Divider side="right" />
-          <h2 className="group-title">{t.product.related}</h2>
-          <div className="product-grid">
+        <section className="section container">
+          <SectionTitle title={t.product.related} />
+          <div className="product-grid is-row">
             {related.map((p) => (
               <ProductCard key={p.slug} product={p} locale={lang} t={t} />
             ))}
           </div>
         </section>
       )}
+
+      <div className="container">
+        <TrustBar t={t} />
+      </div>
     </div>
   );
 }

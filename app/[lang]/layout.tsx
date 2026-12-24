@@ -13,6 +13,7 @@ import { asset } from "@/lib/asset";
 import { site } from "@/lib/config";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import "../globals.css";
+import "../sections.css";
 
 // Open-licensed fonts bundled in app/fonts, so builds need no outside service.
 const display = localFont({ src: "../fonts/sora-latin-wght-normal.woff2", weight: "100 800", variable: "--font-display", display: "swap" });

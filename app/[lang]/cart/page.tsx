@@ -15,7 +15,7 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <div className="container page page-narrow" data-calm>
+    <div className="container page" data-calm>
       <SectionTitle as="h1" title={t.cart.title} />
       <CartView />
     </div>

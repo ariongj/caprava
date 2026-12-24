@@ -5,6 +5,7 @@ import { formatPrice, href } from "@/lib/format";
 import { CartLines } from "./CartLines";
 import { useCart } from "./CartProvider";
 import { useI18n } from "./I18nProvider";
+import { Suggestions } from "./Suggestions";
 
 export function CartView() {
   const { locale, t } = useI18n();
@@ -12,12 +13,15 @@ export function CartView() {
   if (!ready) return null;
   if (lines.length === 0) {
     return (
+      <>
       <div className="empty-state">
         <p>{t.cart.empty}</p>
         <Link href={href(locale, "/shop")} className="button">
           {t.common.shopNow}
         </Link>
       </div>
+      <Suggestions />
+      </>
     );
   }
   return (

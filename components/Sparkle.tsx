@@ -6,22 +6,10 @@ export function SparkleIcon({ className }: { className?: string }) {
   );
 }
 
-// A hairline with a star at one end, between sections.
-export function Divider({ side = "left" }: { side?: "left" | "right" }) {
-  return (
-    <div className={`divider divider-${side}`} aria-hidden="true">
-      <SparkleIcon className="divider-star" />
-      <span className="divider-line" />
-    </div>
-  );
-}
-
-export function SectionTitle({ eyebrow, title, text, as: Tag = "h2" }: { eyebrow?: string; title: string; text?: string; as?: "h1" | "h2" }) {
+export function SectionTitle({ title, text, as: Tag = "h2" }: { title: string; text?: string; as?: "h1" | "h2" }) {
   return (
     <header className="section-title">
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <Tag>{title}</Tag>
-      <span className="title-rule" aria-hidden="true" />
       {text && <p className="lead">{text}</p>}
     </header>
   );

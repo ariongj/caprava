@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PartnerForm } from "@/components/Forms";
 import { Icon, type IconName } from "@/components/Icon";
-import { Divider, SectionTitle } from "@/components/Sparkle";
+import { PageHero } from "@/components/PageHero";
+import { SectionTitle } from "@/components/Sparkle";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -17,8 +18,9 @@ export default async function Partners({ params }: { params: Promise<{ lang: str
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <div className="container page">
-      <SectionTitle as="h1" title={t.partners.title} text={t.partners.lead} />
+    <>
+      <PageHero slug="noir" title={t.partners.title} text={t.partners.lead} />
+    <div className="container page" data-calm>
       <div className="partner-types">
         {Object.entries(t.partners.types).map(([key, v]) => (
           <div key={key} className="pillar">
@@ -31,10 +33,10 @@ export default async function Partners({ params }: { params: Promise<{ lang: str
         ))}
       </div>
       <section className="section form-section">
-        <Divider />
         <SectionTitle title={t.partners.formTitle} text={t.partners.formText} />
         <PartnerForm />
       </section>
     </div>
+    </>
   );
 }

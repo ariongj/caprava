@@ -51,6 +51,11 @@ export const notes: Record<NoteKey, { tier: Tier; family: T; name: T; trait: T }
 
 export type Gender = "her" | "him";
 
+// What a fragrance mainly smells of. The shop filters by these, and the
+// pictures are the ones the finder shows for each.
+export const moods = { fresh: "bergamot", floral: "jasmine", warm: "saffron", woody: "cedarwood", sweet: "vanilla" } as const satisfies Record<string, NoteKey>;
+export type Mood = keyof typeof moods;
+
 export type Product = {
   // Also the name of the bottle images in public/bottles.
   slug: string;
@@ -58,8 +63,7 @@ export type Product = {
   gender: Gender;
   // false shows "coming soon" and a notify-me form instead of the buy button.
   available: boolean;
-  // Shown large at the top of the home page. Keep it to two.
-  featured?: boolean;
+  moods: Mood[];
   color: T;
   character: T;
   // Mist and glow colour, and the accent used for text around the product.
@@ -75,7 +79,7 @@ export const products: Product[] = [
     name: { en: "Noir", sq: "Noir" },
     gender: "him",
     available: true,
-    featured: true,
+    moods: ["woody", "warm"],
     color: { en: "Black", sq: "E zezë" },
     character: { en: "Quiet and deep", sq: "E qetë dhe e thellë" },
     hex: { glow: "#8d7f74", accent: "#d3b98c" },
@@ -91,7 +95,7 @@ export const products: Product[] = [
     name: { en: "Violette", sq: "Violette" },
     gender: "her",
     available: true,
-    featured: true,
+    moods: ["floral", "sweet"],
     color: { en: "Violet", sq: "Vjollcë" },
     character: { en: "Soft and sure", sq: "E butë dhe e sigurt" },
     hex: { glow: "#a083e0", accent: "#c3aef0" },
@@ -107,6 +111,7 @@ export const products: Product[] = [
     name: { en: "Rouge", sq: "Rouge" },
     gender: "her",
     available: true,
+    moods: ["warm", "sweet"],
     color: { en: "Red", sq: "E kuqe" },
     character: { en: "Bold and warm", sq: "E guximshme dhe e ngrohtë" },
     hex: { glow: "#e2464c", accent: "#f0898b" },
@@ -122,6 +127,7 @@ export const products: Product[] = [
     name: { en: "Rose", sq: "Rose" },
     gender: "her",
     available: true,
+    moods: ["floral", "fresh"],
     color: { en: "Pink", sq: "Rozë" },
     character: { en: "Light and bright", sq: "E lehtë dhe e ndritshme" },
     hex: { glow: "#e98aa6", accent: "#f4b6c8" },
@@ -137,6 +143,7 @@ export const products: Product[] = [
     name: { en: "Blanc", sq: "Blanc" },
     gender: "her",
     available: false,
+    moods: ["fresh", "floral"],
     color: { en: "White", sq: "E bardhë" },
     character: { en: "Clean and calm", sq: "E pastër dhe e qetë" },
     hex: { glow: "#d9cdb4", accent: "#ece2cc" },
@@ -152,6 +159,7 @@ export const products: Product[] = [
     name: { en: "Bleu", sq: "Bleu" },
     gender: "him",
     available: true,
+    moods: ["fresh", "woody"],
     color: { en: "Blue", sq: "E kaltër" },
     character: { en: "Cool and composed", sq: "E freskët dhe e përmbajtur" },
     hex: { glow: "#5b8be6", accent: "#93b5f2" },
@@ -167,6 +175,7 @@ export const products: Product[] = [
     name: { en: "Ambre", sq: "Ambre" },
     gender: "him",
     available: true,
+    moods: ["warm", "sweet"],
     color: { en: "Amber", sq: "Qelibar" },
     character: { en: "Warm and generous", sq: "E ngrohtë dhe bujare" },
     hex: { glow: "#e08a3c", accent: "#f2b277" },
@@ -182,6 +191,7 @@ export const products: Product[] = [
     name: { en: "Vert", sq: "Vert" },
     gender: "him",
     available: false,
+    moods: ["fresh", "woody"],
     color: { en: "Green", sq: "E gjelbër" },
     character: { en: "Crisp and alive", sq: "E freskët dhe e gjallë" },
     hex: { glow: "#58b184", accent: "#8fd3b0" },
@@ -205,6 +215,11 @@ export function bottleImage(slug: string, ml = 75, width: 880 | 440 = 880): stri
 // A burst of the fragrance's perfume (scripts/bottles/explode.py).
 export function splashImage(slug: string, width: 1600 | 800): string {
   return asset(`/splash/${slug}-${width}.webp`);
+}
+
+// An ingredient, cut out (scripts/bottles/ingredients.py).
+export function noteImage(key: NoteKey, width: 480 | 240 = 480): string {
+  return asset(`/notes/${key}-${width}.webp`);
 }
 
 export function getProduct(slug: string): Product | undefined {

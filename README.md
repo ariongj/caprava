@@ -15,7 +15,7 @@ Next.js 15 and TypeScript, English (`/en`) and Albanian (`/sq`).
 | Fragrances: names, colours, descriptions, notes, availability | `lib/products.ts` |
 | Every text, in both languages | `lib/i18n.ts` |
 | Terms, privacy, shipping & returns (template texts, need a lawyer) | `lib/legal.ts` |
-| Colours and spacing | the first block of `app/globals.css` |
+| Colours and spacing | the first block of `app/globals.css` (the scenes below the opening are in `app/sections.css`) |
 | Fonts | `app/[lang]/layout.tsx` |
 | A drawn logo instead of the lettering | `Logo` in `components/Wordmark.tsx` |
 
@@ -23,8 +23,8 @@ If you rename or remove a fragrance, also update the pairs at the top of `compon
 
 ## What is in it
 
-- **Home:** opens on a bottle standing in a splash of its own perfume; choosing a colour blasts it into the next fragrance. Scrolling then plays the explosion: a bottle shatters, turns in the air and closes again as another fragrance. Below that come two featured fragrances, the full collection, ingredients, sizes and how a fragrance is made, with a bottle that glides in and sprays now and then. All of this movement switches off for visitors who prefer reduced motion.
-- **Shop and product pages:** filter for her/him, size choice that changes the picture and price, notes pyramid, how to wear, delivery, related products. Upcoming fragrances show a "notify me" form.
+- **Home:** opens on a bottle standing in a splash of its own perfume; choosing a colour blasts it into the next fragrance. Scrolling then plays the explosion: a bottle shatters, turns in the air and closes again as another fragrance. Below that come two featured fragrances, the full collection, ingredients, sizes and how a fragrance is made, with a bottle that glides in and sprays now and then. All of this movement switches off for visitors who prefer reduced motion. Below it: eight colour strips that open into their fragrance, a stage where the real ingredients fly out of the chosen bottle, close-ups, and the two sizes side by side.
+- **Shop and product pages:** filters for her/him and for five moods (fresh, flowers, spices, woods, vanilla), adding to the bag straight from the card, size choice that changes the picture and price, the ingredient stage, how to wear, delivery, related products. Upcoming fragrances show a "notify me" form.
 - **Search, wishlist, three-question fragrance finder, FAQ.**
 - **Bag and checkout:** free-shipping progress, shipping cost per country, cash on delivery, and card payment through Stripe once a key is set. The server recalculates every price.
 - **About, partnerships, contact and legal pages.**
@@ -60,6 +60,8 @@ Set up email or the webhook before opening. Until then orders are only written t
 The bottles are original 3D models, not photographs. `scripts/bottles/render.py` builds and renders them with Blender; the commands are at the top of the file. To add a fragrance, add a colour there, render it, run `scripts/bottles/export.py`, and add the fragrance to `lib/products.ts` with the same name.
 
 The splashes and the explosion come from `scripts/bottles/explode.py` (also described at the top of the file). A new fragrance needs its own splash; changing the two bottles in the explosion means rendering its 99 frames again, which takes an hour or two on an ordinary computer.
+
+The ingredients come from `scripts/bottles/ingredients.py`, one model per note. A new note needs a model there, or any transparent square picture saved as `public/notes/<key>-480.webp` and `-240.webp`.
 
 The glass is rendered blank and the lettering is drawn on top by `lib/label.ts`, so a new brand name needs no new renders.
 

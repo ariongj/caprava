@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { TrustBar } from "@/components/Sections";
-import { SectionTitle } from "@/components/Sparkle";
+import { PageHero } from "@/components/PageHero";
 import { href } from "@/lib/format";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
@@ -24,9 +24,10 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
     mainEntity: t.faq.items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
   };
   return (
+    <>
+      <PageHero slug="rose" title={t.faq.title} text={t.faq.lead} />
     <div className="container page page-narrow">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <SectionTitle as="h1" title={t.faq.title} text={t.faq.lead} />
       <div className="accordion accordion-large">
         {t.faq.items.map((item, i) => (
           <details key={item.q} open={i === 0}>
@@ -45,5 +46,6 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
         <TrustBar t={t} compact />
       </div>
     </div>
+    </>
   );
 }

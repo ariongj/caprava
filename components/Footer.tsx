@@ -8,7 +8,7 @@ import { Logo } from "./Wordmark";
 
 export function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-scene>
       <div className="container footer-top">
         <div className="footer-brand">
           <Link href={href(locale)} className="wordmark footer-logo" aria-label={site.name}>
@@ -84,6 +84,9 @@ export function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
           </span>
         </div>
       </div>
+      <p className="footer-giant" aria-hidden="true">
+        {site.name}
+      </p>
     </footer>
   );
 }

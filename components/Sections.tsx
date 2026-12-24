@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { asset } from "@/lib/asset";
-import { href } from "@/lib/format";
-import type { Dictionary, Locale } from "@/lib/i18n";
-import { notes, products } from "@/lib/products";
+import { sizes } from "@/lib/config";
+import { formatPrice, href } from "@/lib/format";
+import { fill, type Dictionary, type Locale } from "@/lib/i18n";
+import { getProduct, notes, products } from "@/lib/products";
 import { Bottle } from "./Bottle";
 import { Icon, type IconName } from "./Icon";
 import { SparkleIcon } from "./Sparkle";
@@ -67,7 +68,9 @@ export function Steps({ t }: { t: Dictionary }) {
 export function Statement({ title, text, alt }: { title: string; text: string; alt: string }) {
   return (
     <section className="statement">
-      <CollectionImage alt={alt} />
+      <div className="statement-picture">
+        <CollectionImage alt={alt} />
+      </div>
       <div className="container statement-body">
         <h2>{title}</h2>
         <p>{text}</p>
@@ -93,26 +96,77 @@ export function CollectionImage({ alt, eager = false }: { alt: string; eager?: b
   );
 }
 
+// The perfume, the glass and the cap, seen from close by.
+export function CloseUps({ t }: { t: Dictionary }) {
+  return (
+    <div className="closeups">
+      {t.home.pillars.map((p, i) => {
+        const name = ["scent", "glass", "cap"][i];
+        return (
+          <figure key={p.title} className="closeup">
+            <span className="closeup-picture">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={asset(`/detail/${name}-1000.webp`)} srcSet={`${asset(`/detail/${name}-500.webp`)} 500w, ${asset(`/detail/${name}-1000.webp`)} 1000w`} sizes="(max-width: 760px) 78vw, 33vw" alt="" width={1000} height={1200} loading="lazy" decoding="async" />
+            </span>
+            <figcaption>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+// Both sizes next to each other at their true scale.
+export function TwoSizes({ locale, t }: { locale: Locale; t: Dictionary }) {
+  const product = getProduct("ambre")!;
+  return (
+    <div className="duo" data-scene style={{ "--glow": product.hex.glow, "--accent": product.hex.accent } as React.CSSProperties}>
+      {t.home.formats.map((f) => {
+        const size = sizes.find((s) => s.ml === f.ml)!;
+        return (
+          <Link key={f.ml} href={href(locale, "/shop")} className="duo-half">
+            <span className="duo-number" aria-hidden="true">
+              {f.ml}
+            </span>
+            <Bottle product={product} ml={f.ml} className="duo-bottle" sizes="(max-width: 760px) 48vw, 340px" />
+            <span className="duo-text">
+              <strong>{f.ml} ML</strong>
+              <em>{f.title}</em>
+              <span>{f.text}</span>
+              <span className="duo-price">
+                {formatPrice(size.price, locale)}
+                <span>
+                  <Icon name="spray" /> {fill(t.product.sprays, { n: String(f.ml * 10) })}
+                </span>
+              </span>
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 // Invitation to the fragrance finder, with the whole collection fanned out.
 export function FinderCta({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <section className="finder-cta">
-      <div className="finder-cta-bottles" aria-hidden="true">
-        {products.map((p, i) => (
-          <span key={p.slug} className="finder-cta-bottle" style={{ "--i": i, "--glow": p.hex.glow } as React.CSSProperties}>
-            <Bottle product={p} sizes="120px" decorative />
-          </span>
-        ))}
-      </div>
-      <div className="finder-cta-body">
-        <p className="eyebrow">
-          <Icon name="compass" /> {t.finderCta.eyebrow}
-        </p>
+      <div className="container finder-cta-body">
         <h2>{t.finderCta.title}</h2>
         <p className="lead">{t.finderCta.text}</p>
-        <Link href={href(locale, "/finder")} className="button">
+        <Link href={href(locale, "/finder")} className="button button-large">
           {t.finderCta.cta} <Icon name="arrow" />
         </Link>
+      </div>
+      <div className="finder-cta-bottles" aria-hidden="true">
+        {products.map((p, i) => (
+          <span key={p.slug} className="finder-cta-bottle" style={{ "--i": i } as React.CSSProperties}>
+            <Bottle product={p} sizes="(max-width: 760px) 22vw, 190px" decorative />
+          </span>
+        ))}
       </div>
     </section>
   );

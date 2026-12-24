@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { ShopView } from "@/components/ShopView";
-import { SectionTitle } from "@/components/Sparkle";
+import { PageHero } from "@/components/PageHero";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { products } from "@/lib/products";
 
@@ -18,16 +18,19 @@ export default async function Shop({ params }: { params: Promise<{ lang: string 
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <div className="container page">
-      <SectionTitle as="h1" title={t.shop.title} text={t.shop.text} />
+    <>
+      <PageHero slug="violette" title={t.shop.title} text={t.shop.text} compact />
+      <div className="container page" data-calm>
       <ShopView
         items={products.map((p) => ({
           slug: p.slug,
           gender: p.gender,
           available: p.available,
+          moods: p.moods,
           card: <ProductCard product={p} locale={lang} t={t} />,
         }))}
       />
-    </div>
+      </div>
+    </>
   );
 }

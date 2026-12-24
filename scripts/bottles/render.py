@@ -1,15 +1,17 @@
 """Renders the store's bottles with Blender (Cycles).
 
     uv venv --python 3.11 .blender && uv pip install --python .blender bpy==5.0.1
-    .blender/bin/python scripts/bottles/render.py OUT_DIR [slug,slug|all] [75,15|scene] [samples] [scale%]
+    .blender/bin/python scripts/bottles/render.py OUT_DIR [slug,slug|all] [75,15|scene|detail] [samples] [scale%]
 
 Every bottle is modelled here, unbranded, with a transparent background. Add a
-colour to JUICES to make a new fragrance. "scene" renders the group picture.
+colour to JUICES to make a new fragrance. "scene" renders the group picture and
+"detail" close-ups of the cap and the glass.
 """
 import math
 import sys
 
 import bpy
+from mathutils import Vector
 
 
 # colour of the juice, how fast it absorbs light, strength of the light behind it
@@ -207,7 +209,6 @@ def bottle(slug, ml, m, x=0.0, y=0.0):
 
 
 def camera(loc, target, lens, res):
-    from mathutils import Vector
     c = bpy.data.cameras.new("cam")
     c.lens = lens
     ob = bpy.data.objects.new("cam", c)
@@ -257,6 +258,26 @@ if __name__ == "__main__":
         s.render.filepath = f"{out}/collection.png"
         bpy.ops.render.render(write_still=True)
         formats = [f for f in formats if f != "scene"]
+
+    if "detail" in formats:
+        # Close-ups: the cap and the corner of the glass. The third, the perfume
+        # itself, is cut from a splash in export.py.
+        slug = "ambre" if which == "all" else which.split(",")[0]
+        for name, loc, target, lens, focus in (
+            ("cap", (1.5, -7.6, 4.3), (0, 0, 2.86), 150, (-0.1, -0.40, 2.95)),
+            ("glass", (-2.7, -6.4, 1.5), (0.52, -0.1, 0.42), 135, (0.70, -0.46, 0.35)),
+        ):
+            s = reset(samples, scale)
+            bottle(slug, 75, metals())
+            studio(JUICES[slug][2])
+            cam = camera(loc, target, lens, (1000, 1200))
+            cam.data.dof.use_dof = True
+            cam.data.dof.focus_distance = (Vector(focus) - Vector(loc)).length
+            cam.data.dof.aperture_fstop = 1.1
+            s.render.filepath = f"{out}/detail-{name}.png"
+            bpy.ops.render.render(write_still=True)
+            print("done detail", name, flush=True)
+        formats = [f for f in formats if f != "detail"]
 
     for slug in JUICES if which == "all" else which.split(","):
         for ml in map(int, formats):

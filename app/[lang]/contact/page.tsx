@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContactForm } from "@/components/Forms";
 import { Icon } from "@/components/Icon";
-import { SectionTitle } from "@/components/Sparkle";
+import { PageHero } from "@/components/PageHero";
 import { site } from "@/lib/config";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
@@ -18,8 +18,9 @@ export default async function Contact({ params }: { params: Promise<{ lang: stri
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
+    <>
+      <PageHero slug="bleu" title={t.contact.title} text={t.contact.lead} />
     <div className="container page" data-calm>
-      <SectionTitle as="h1" title={t.contact.title} text={t.contact.lead} />
       <div className="contact-grid">
         <ContactForm />
         <aside className="contact-aside">
@@ -69,5 +70,6 @@ export default async function Contact({ params }: { params: Promise<{ lang: stri
         </aside>
       </div>
     </div>
+    </>
   );
 }

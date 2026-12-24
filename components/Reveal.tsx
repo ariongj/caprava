@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-const SELECTOR = ".section-title, .launch-card, .product-card, .pillar, .collection-item, .notes-col, .format, .roadmap li, .pdp-info > *";
+const SELECTOR = ".section-title, .product-card, .pillar, .closeup, .duo-half, .milestones li, .story-split > *";
 
 // Lets content rise into place as it scrolls into view. Without JavaScript,
 // or with reduced motion, everything simply shows.
